@@ -1,13 +1,14 @@
+import { topics } from './stages-data.js';
 // Base key for the game state. The helper functions in script.js will handle user-specific keys.
 const STORAGE_KEY = 'geometryLeoGameState';
 const defaultLearningState = {
     points: 0, // This default is fine, as it will be overwritten
     exp: 0,
     level: 1,
-    nextLevelExp: 100,
-    stageName: 'ด่าน 1: เบื้องต้น',
+    nextLevelExp: 100, // EXP required for level 2
+    stageName: null, // Will be overwritten by dynamic calculation
     progress: 0,
-    nextLesson: 'บทเรียน 1: พื้นฐานเวกเตอร์',
+    nextLesson: null, // Will be overwritten by dynamic calculation
     streakDays: 0,
     lastLogin: null,
     skillHint: 'เริ่มต้นพื้นฐานเวกเตอร์และมุม',
@@ -67,10 +68,34 @@ function continueLearning(event) {
     window.location.href = 'stages.html';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const state = loadLearningState();
-    updateDailyStreak(state);
-    window.saveJsonStorage(STORAGE_KEY, state); // Save back the updated streak info
+/**
+ * This event listener waits for the 'auth-ready' signal from auth.js
+ * before it attempts to load and render any user-specific data. This
+ * resolves the race condition where data was loaded before the user was known.
+ */
+window.addEventListener('auth-ready', (event) => {
+    console.log('Auth is ready. Loading user learning state for index.js.');
+
+    let state = loadLearningState();
+    state = updateDailyStreak(state);
+
+    // --- Calculate and update overall progress ---
+    const completedStages = window.loadJsonStorage('completedStages', []);
+    const completedCount = completedStages.length;
+    const allStages = topics.flatMap(topic => topic.stages);
+    const totalStages = allStages.length;
+
+    state.progress = totalStages > 0 ? Math.round((completedCount / totalStages) * 100) : 0;
+    state.stageName = "ความคืบหน้าโดยรวม"; // Update label to reflect overall progress
+
+    // --- Dynamically set the next lesson ---
+    if (completedCount < totalStages) {
+        state.nextLesson = allStages[completedCount].title;
+    } else {
+        state.nextLesson = "คุณผ่านทุกด่านแล้ว!";
+    }
+
+    window.saveJsonStorage(STORAGE_KEY, state); // Save back the updated info
     renderLearningState(state);
 
     const startButton = document.querySelector('.start-button');

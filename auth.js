@@ -1,12 +1,15 @@
 // Firebase v9+ modular SDK imports
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics.js";
+// import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+// import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics.js";
+// import { syncFirebaseToLocal } from './firebase-db.js';
 
 // Your web app's Firebase configuration (provided by user)
 const firebaseConfig = {
     apiKey: "AIzaSyAQst1bcaAChvnw3uegIl_WNNXDvhyQGi8",
     authDomain: "geo-leo-math.firebaseapp.com",
+    databaseURL: "https://geo-leo-math-default-rtdb.firebaseio.com",
     projectId: "geo-leo-math",
     storageBucket: "geo-leo-math.firebasestorage.app",
     messagingSenderId: "330423481080",
@@ -18,41 +21,73 @@ const firebaseConfig = {
 // Ensure Firebase app is initialized only once
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 const auth = getAuth(app);
-const analytics = getAnalytics(app); // Initialize analytics
+// const db = getDatabase(app); // Database functionality removed
+// const analytics = getAnalytics(app); // Analytics functionality removed
+
+// A list of pages that require a user to be logged in.
+const protectedPages = [
+    'profile.html',
+    'leaderboard.html',
+    'settings.html',
+    'achievements.html',
+    'stages.html',
+    'stage-view.html',
+];
 
 /**
- * จัดการสถานะการลงชื่อเข้าใช้และเปลี่ยนหน้า
+ * Manages user authentication state changes, enforcing page access rules and
+ * signaling to the application when it's safe to load user-specific data.
  */
-onAuthStateChanged(auth, user => { // Use modular onAuthStateChanged
-    const currentPage = window.location.pathname.split('/').pop();
+onAuthStateChanged(auth, async (user) => {
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
     if (user) {
-        // --- ผู้ใช้ลงชื่อเข้าใช้อยู่ ---
+        // --- User is signed in ---
         console.log('User is signed in:', user.uid);
-        setCurrentUserId(user.uid); // อัปเดต User ID ในระบบ
+        setCurrentUserId(user.uid); // Update the user ID for data storage
 
-        // ตรวจสอบว่าเป็นผู้ใช้ใหม่หรือไม่
-        // ใช้ข้อมูลจาก user object ที่ได้จาก onAuthStateChanged และเปรียบเทียบ timestamp
-        const creationTimestamp = Date.parse(user.metadata.creationTime);
-        const lastSignInTimestamp = Date.parse(user.metadata.lastSignInTime);
-        // ถ้าเวลาที่สร้างบัญชีกับเวลาที่ล็อกอินล่าสุดห่างกันไม่เกิน 2 วินาที ให้ถือว่าเป็นผู้ใช้ใหม่
-        const isNewUser = Math.abs(creationTimestamp - lastSignInTimestamp) < 2000;
+        // Check if it's a new user by looking for local data.
+        // If no username is stored for this user, it's their first time.
+        const existingUsername = window.loadUserValue('geometryLeoUsername');
+        const isNewUser = !existingUsername;
 
         if (isNewUser) {
-            console.log('New user detected. Saving profile info.');
-            // บันทึกข้อมูลโปรไฟล์ครั้งแรกโดยใช้ key ที่ผูกกับ User ID
-            window.saveUserValue('geometryLeoUsername', user.displayName || 'นักเรียนGeometry');
-            window.saveUserValue('geometryLeoAvatarImage', user.photoURL || '');
+            // This block will now only run once when the user's record is first created locally.
+            console.log('New user detected. Saving initial profile info locally.');
+            const username = user.displayName || 'นักเรียนGeometry';
+            const avatarImage = user.photoURL || '';
+
+            // Save to localStorage first so the app can use it immediately
+            window.saveUserValue('geometryLeoUsername', username);
+            window.saveUserValue('geometryLeoAvatarImage', avatarImage);
         }
 
-        // ถ้าอยู่หน้า login ให้พาไปหน้าหลัก
+        // If on the login page, redirect to the main dashboard
         if (currentPage === 'login.html') {
             window.location.href = 'index.html';
+            return; // Return early to prevent dispatching events on a page we're leaving
         }
+
+        // Signal to the rest of the application that authentication is complete
+        console.log('Dispatching auth-ready event for signed-in user.');
+        window.dispatchEvent(new CustomEvent('auth-ready', { detail: { user } }));
+
     } else {
-        // --- ผู้ใช้ยังไม่ได้ลงชื่อเข้าใช้ ---
+        // --- User is signed out ---
         console.log('User is signed out.');
-        window.setCurrentUserId('guest'); // ตั้งเป็น Guest
+
+        // If the user is on a protected page, redirect them to the login page
+        if (protectedPages.includes(currentPage)) {
+            console.log(`Access denied for guest. Redirecting from ${currentPage} to login.html.`);
+            // Do not set guest ID or dispatch auth-ready, just redirect.
+            window.location.href = 'login.html';
+            return; // Return early to prevent dispatching events on a page we're leaving
+        }
+
+        // Signal to the rest of the application that the user is a guest
+        console.log('Dispatching auth-ready event for guest user.');
+        window.setCurrentUserId('guest'); // Set user to guest only for non-protected pages
+        window.dispatchEvent(new CustomEvent('auth-ready', { detail: { user: null } }));
     }
 });
 
