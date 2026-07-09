@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>เล่นด่าน - Geometry Leo Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="stage-body">
+    <main class="screen stage-page">
+        <!-- Top bar with a back button -->
+        <div class="top-bar" style="justify-content: flex-start; flex-shrink: 0;">
+             <a class="page-back" href="stages.html" style="margin-bottom: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                กลับไปเลือกด่าน
+            </a>
+        </div>
+
+        <!-- The container where the JavaScript will render the problem -->
+        <div id="problem-container" class="problem-container">
+            <!-- Loading state or initial content can go here -->
+            <p style="text-align: center; padding-top: 40px; color: #94a3b8;">กำลังโหลดโจทย์...</p>
+        </div>
+
+        <!-- The result overlay will be added here by JavaScript -->
+    </main>
+
+    <script src="script.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="game-logic.js"></script>
+    <script type="module" src="stage-view.js"></script>
+</body>
+</html>

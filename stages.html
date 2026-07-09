@@ -8,84 +8,26 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="stage-body">
-    <main class="page-shell stage-page">
-        <a class="page-back" href="index.html">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 18l-6-6 6-6"/>
-            </svg>
-            กลับสู่เมนูหลัก
-        </a>
-
-        <div class="stage-header">
-            <div>
-                <h1>เลือกด่าน</h1>
-                <p>เลื่อนลงเพื่อดูด่านอื่น ๆ และเริ่มฝึกทักษะเรขาคณิตของคุณ</p>
-            </div>
-            <span class="stage-count">มีทั้งหมด 8 ด่าน</span>
-        </div>
-
-        <div class="stage-list">
-            <a class="stage-card stage-link" href="cone.html">
-                <div>
-                    <strong>ด่าน 1: ภาคตัดกรวยพื้นฐาน</strong>
-                    <p class="stage-meta">เริ่มจากการรู้จักวงกลม พาราโบลา และความสัมพันธ์สมการ</p>
-                </div>
-                <span class="stage-status">เล่นได้</span>
+    <main class="screen stage-page">
+        <div style="padding: 28px 28px 0;">
+            <a class="page-back" href="index.html" style="margin-bottom: 24px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+                กลับสู่หน้าหลัก
             </a>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 2: พื้นที่และปริมาตร</strong>
-                    <p class="stage-meta">ฝึกคำนวณพื้นที่และปริมาตร</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 3: พีชคณิตเชิงเรขาคณิต</strong>
-                    <p class="stage-meta">เปิดประตูสู่สมการและกราฟ</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 4: เรขาคณิตเชิงวิเคราะห์</strong>
-                    <p class="stage-meta">สำรวจกราฟและวิเคราะห์รูปร่างในระบบแกน</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 5: มุมและเวกเตอร์</strong>
-                    <p class="stage-meta">ฝึกมุมและการเคลื่อนที่เชิงเวกเตอร์</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 6: การประยุกต์ตรีโกณมิติ</strong>
-                    <p class="stage-meta">เรียนรู้การใช้งานตรีโกณมิติในโจทย์จริง</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 7: โจทย์สมการและกราฟ</strong>
-                    <p class="stage-meta">เชื่อมโยงกราฟกับสมการเชิงเส้นและพาราโบลา</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
-            <article class="stage-card stage-disabled">
-                <div>
-                    <strong>ด่าน 8: ทบทวนและทดสอบ</strong>
-                    <p class="stage-meta">สรุปความรู้และทดสอบก่อนขึ้นด่านถัดไป</p>
-                </div>
-                <span class="stage-status">รอดำเนินการ</span>
-            </article>
+            <div class="stage-header">
+                <h1>เลือกด่าน</h1>
+                <p>เลือกบทเรียนเพื่อเริ่มต้นการผจญภัยในโลกแห่งเรขาคณิต</p>
+            </div>
+        </div>
+        <div id="stage-list-container" class="stage-list" style="padding: 0 28px 28px;">
+            <!-- รายการด่านจะถูกสร้างโดย stages.js ที่นี่ -->
         </div>
     </main>
-    <!-- Firebase SDK -->
+
     <script src="script.js"></script>
     <script type="module" src="auth.js"></script>
-    <!-- No specific stages.js, but auth.js might be needed for other features -->
+    <script type="module" src="stages.js"></script>
 </body>
 </html>
