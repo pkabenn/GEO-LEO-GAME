@@ -31,6 +31,9 @@ function renderAchievements() {
         `;
         listEl.appendChild(card);
     });
+
+    // Remove loading state to show content
+    document.body.classList.remove('is-loading');
 }
 
 window.addEventListener('auth-ready', renderAchievements);

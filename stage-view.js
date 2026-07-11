@@ -1,4 +1,4 @@
-import { topics } from './stages-data.js';
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 
 // A central place to manage the current state of the stage view
 const state = {
@@ -6,6 +6,38 @@ const state = {
     currentProblemIndex: 0,
     isAnswered: false,
 };
+
+/**
+ * Updates the user's game state by adding points and EXP. It also handles leveling up.
+ * This function is now local to stage-view.js to prevent console manipulation.
+ *
+ * @param {object} statsToAdd - An object containing the stats to add.
+ * @param {number} statsToAdd.points - The number of points to add.
+ * @param {number} statsToAdd.exp - The amount of experience to add.
+ */
+function updateStatsOnCorrectAnswer(statsToAdd) {
+    const defaultGameState = {
+        points: 0,
+        level: 1,
+        exp: 0,
+        nextLevelExp: 100,
+    };
+
+    let gameState = window.loadJsonStorage('geometryLeoGameState', defaultGameState);
+
+    gameState.points = (gameState.points || 0) + (statsToAdd.points || 0);
+    gameState.exp = (gameState.exp || 0) + (statsToAdd.exp || 0);
+
+    // --- Level Up Logic ---
+    while (gameState.exp >= gameState.nextLevelExp) {
+        gameState.level++;
+        gameState.exp -= gameState.nextLevelExp;
+        gameState.nextLevelExp = Math.floor(gameState.nextLevelExp * 1.5);
+    }
+
+    window.saveJsonStorage('geometryLeoGameState', gameState);
+    console.log('User stats updated:', gameState);
+}
 
 /**
  * Proceeds to the next problem or finishes the stage.
@@ -180,9 +212,7 @@ function handleAnswer(selectedOptionId, problem) {
     // Update user score, EXP, etc.
     if (isCorrect) {
         console.log("Correct answer! Award points.");
-        if (window.updateUserStats) {
-            window.updateUserStats({ points: 100, exp: 50 });
-        }
+        updateStatsOnCorrectAnswer({ points: 100, exp: 50 });
     } else {
         console.log("Incorrect answer.");
     }
@@ -261,37 +291,62 @@ function renderCurrentProblem() {
 /**
  * Initializes the stage view page.
  */
-function initializePage() {
+async function initializePage() {
     const params = new URLSearchParams(window.location.search);
     const stageId = params.get('id');
+    const problemContainer = document.getElementById('problem-container');
 
     if (!stageId) {
         window.location.href = 'stages.html'; // Redirect if no ID is provided
         return;
     }
 
-    let stage = null;
-    // Search for the stage within the new nested structure
-    for (const topic of topics) {
-        const foundStage = topic.stages.find(s => s.id === stageId);
-        if (foundStage) {
-            stage = foundStage;
-            break; // Exit the loop once the stage is found
-        }
-    }
+    try {
+        // --- Security Check: Verify if the stage is unlocked before fetching data ---
+        const completedStages = window.loadJsonStorage('completedStages', []);
+        const db = getFirestore();
+        const topicsQuery = query(collection(db, 'topics'), orderBy('id'));
+        const querySnapshot = await getDocs(topicsQuery);
+        const allStageIdsInOrder = querySnapshot.docs.flatMap(doc => doc.data().stages.map(s => s.id));
 
-    if (!stage) {
-        const problemContainer = document.getElementById('problem-container');
+        const stageIndex = allStageIdsInOrder.indexOf(stageId);
+        const isFirstStage = stageIndex === 0;
+        const prevStageId = isFirstStage ? null : allStageIdsInOrder[stageIndex - 1];
+        const isUnlocked = isFirstStage || completedStages.includes(prevStageId);
+
+        if (!isUnlocked) {
+            console.warn(`Access denied to locked stage: ${stageId}`);
+            if (problemContainer) {
+                problemContainer.innerHTML = '<h2>ด่านนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านด่านก่อนหน้าเพื่อปลดล็อกด่านนี้</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
+            }
+            document.body.classList.remove('is-loading');
+            return;
+        }
+
+        // Fetch the specific stage data
+        let stage = null;
+        for (const doc of querySnapshot.docs) {
+            const foundStage = doc.data().stages.find(s => s.id === stageId);
+            if (foundStage) {
+                stage = foundStage;
+                break;
+            }
+        }
+
+        if (!stage) throw new Error("Stage not found in database");
+
+        state.currentStage = stage;
+        state.currentProblemIndex = 0;
+        renderCurrentProblem();
+
+    } catch (error) {
+        console.error("Error initializing stage view:", error);
         if (problemContainer) {
             problemContainer.innerHTML = '<h2>ไม่พบด่านที่ระบุ</h2><p>กรุณากลับไปเลือกด่านใหม่อีกครั้ง</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
         }
-        return;
+    } finally {
+        document.body.classList.remove('is-loading');
     }
-
-    state.currentStage = stage;
-    state.currentProblemIndex = 0; // Start with the first problem
-
-    renderCurrentProblem();
 }
 
 // Run initialization logic when the DOM is fully loaded.

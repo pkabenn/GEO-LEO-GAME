@@ -1581,6 +1581,18 @@ p {
     color: #ffffff;
 }
 
+/* --- Loading State --- */
+/* Provides visual feedback while async data is loading to prevent content flash */
+.is-loading .info-cards,
+.is-loading .profile-content,
+.is-loading .achievement-list,
+.is-loading .stage-list,
+.is-loading .problem-container,
+.is-loading .leaderboard-container {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
 /* --- หน้าจอสรุปผลและคำอธิบาย --- */
 .result-overlay {
     position: absolute;
@@ -1627,6 +1639,52 @@ p {
 .result-overlay.show .result-card {
     transform: translateY(0) scale(1);
     opacity: 1;
+}
+
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.secondary-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* --- Page: Review --- */
+.review-grid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.formula-card {
+    padding: 24px;
+    background: rgba(31, 41, 55, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+}
+
+.formula-card h3 {
+    font-size: 1.15rem;
+    color: #f97316;
+    margin-bottom: 12px;
+}
+
+.formula-card p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #cbd5e1;
 }
 
 .result-icon {
