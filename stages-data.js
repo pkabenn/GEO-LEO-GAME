@@ -7,6 +7,28 @@ export const topics = [
     {
         id: "topic-1",
         title: "เรขาคณิตวิเคราะห์พื้นฐาน",
+        review: [
+            {
+                title: "สูตรระยะห่างระหว่างจุดสองจุด (d)",
+                content: "d = √<span class='formula'>((x₂ - x₁)² + (y₂ - y₁)²)</span>"
+            },
+            {
+                title: "สูตรความชัน (m)",
+                content: "m = <span class='formula'>(y₂ - y₁) / (x₂ - x₁)</span>"
+            },
+            {
+                title: "สมการเส้นตรง (Point-Slope Form)",
+                content: "y - y₁ = m(x - x₁)"
+            },
+            {
+                title: "ความชันของเส้นตรงที่ตั้งฉากกัน",
+                content: "m₁ × m₂ = -1"
+            },
+            {
+                title: "ระยะห่างระหว่างจุดกับเส้นตรง",
+                content: "d = <span class='formula'>|Ax₁ + By₁ + C| / √(A² + B²)</span>"
+            }
+        ],
         stages: [
             {
                 id: "stage-1-1",
@@ -85,6 +107,20 @@ export const topics = [
     {
         id: "topic-2",
         title: "ภาคตัดกรวย - วงกลม",
+        review: [
+            {
+                title: "สมการวงกลม (รูปมาตรฐาน)",
+                content: "(x - h)² + (y - k)² = r²<br>โดยที่ (h, k) คือจุดศูนย์กลาง และ r คือรัศมี"
+            },
+            {
+                title: "สมการวงกลม (รูปทั่วไป)",
+                content: "x² + y² + Ax + By + C = 0"
+            },
+            {
+                title: "การหารัศมีจากจุดศูนย์กลางไปยังจุดบนเส้นรอบวง",
+                content: "ใช้สูตรระยะห่างระหว่างจุดสองจุดเพื่อหาค่า r"
+            }
+        ],
         stages: [
             {
                 id: "stage-2-1",
@@ -163,6 +199,24 @@ export const topics = [
     {
         id: "topic-3",
         title: "ภาคตัดกรวย - พาราโบลา",
+        review: [
+            {
+                title: "สมการพาราโบลา (รูปมาตรฐาน)",
+                content: "พาราโบลาหงาย/คว่ำ: (x - h)² = 4c(y - k)<br>พาราโบลาตะแคงซ้าย/ขวา: (y - k)² = 4c(x - h)"
+            },
+            {
+                title: "จุดยอด (Vertex)",
+                content: "คือจุด (h, k) ในสมการรูปมาตรฐาน"
+            },
+            {
+                title: "จุดโฟกัส (Focus)",
+                content: "อยู่ห่างจากจุดยอดเป็นระยะ |c| หน่วย ในทิศทางที่พาราโบลาเปิด"
+            },
+            {
+                title: "เส้นไดเรกตริกซ์ (Directrix)",
+                content: "เป็นเส้นตรงที่อยู่ตรงข้ามกับจุดโฟกัส และห่างจากจุดยอดเป็นระยะ |c| หน่วย"
+            }
+        ],
         stages: [
             {
                 id: "stage-3-1",
@@ -235,6 +289,24 @@ export const topics = [
     {
         id: "topic-4",
         title: "ภาคตัดกรวย - วงรี",
+        review: [
+            {
+                title: "สมการวงรี (รูปมาตรฐาน)",
+                content: "แกนเอกแนวนอน: <span class='formula'>((x-h)²/a²) + ((y-k)²/b²) = 1</span><br>แกนเอกแนวตั้ง: <span class='formula'>((x-h)²/b²) + ((y-k)²/a²) = 1</span><br>โดยที่ a > b เสมอ"
+            },
+            {
+                title: "ความสัมพันธ์ของ a, b, c",
+                content: "c² = a² - b²"
+            },
+            {
+                title: "ความยาวแกน",
+                content: "แกนเอกยาว 2a, แกนโทยาว 2b"
+            },
+            {
+                title: "จุดโฟกัส (Foci)",
+                content: "อยู่บนแกนเอก ห่างจากจุดศูนย์กลาง (h, k) เป็นระยะ c หน่วย"
+            }
+        ],
         stages: [
             {
                 id: "stage-4-1",
@@ -298,6 +370,24 @@ export const topics = [
     {
         id: "topic-5",
         title: "ภาคตัดกรวย - ไฮเพอร์โบลา",
+        review: [
+            {
+                title: "สมการไฮเพอร์โบลา (รูปมาตรฐาน)",
+                content: "แกนตามขวางแนวนอน: <span class='formula'>((x-h)²/a²) - ((y-k)²/b²) = 1</span><br>แกนตามขวางแนวตั้ง: <span class='formula'>((y-k)²/a²) - ((x-h)²/b²) = 1</span>"
+            },
+            {
+                title: "ความสัมพันธ์ของ a, b, c",
+                content: "c² = a² + b²"
+            },
+            {
+                title: "สมการเส้นกำกับ (Asymptotes)",
+                content: "y - k = ±(b/a)(x - h)  (สำหรับแกนแนวนอน)<br>y - k = ±(a/b)(x - h)  (สำหรับแกนแนวตั้ง)"
+            },
+            {
+                title: "จุดยอด (Vertices)",
+                content: "อยู่บนแกนตามขวาง ห่างจากจุดศูนย์กลาง (h, k) เป็นระยะ a หน่วย"
+            }
+        ],
         stages: [
             {
                 id: "stage-5-1",

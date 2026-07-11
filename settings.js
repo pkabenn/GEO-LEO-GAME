@@ -26,6 +26,9 @@ function loadSettings() {
             avatarPreview.setAttribute('data-theme', avatarTheme);
         }
     }
+
+    // Remove loading state to show content
+    document.body.classList.remove('is-loading');
 }
 
 function handleAvatarUpload(event) {
