@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
@@ -7,14 +7,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-loading">
     <main class="screen">
         <div class="top-bar">
             <div class="status">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-                <span id="pointsValue">1,250 pts</span>
+                <span id="pointsValue">0 pts</span>
             </div>
             <a class="icon-button profile-logo-button" href="profile.html" aria-label="โปรไฟล์">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -44,7 +44,7 @@
             <article class="info-card">
                 <strong>สถานะปัจจุบัน</strong>
                 <div class="progress-row">
-                    <span class="progress-label" id="stageName">ด่าน 1: เบื้องต้น</span>
+                    <span class="progress-label" id="stageName">ภาพรวม</span>
                     <span id="progressValue">0%</span>
                 </div>
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -53,7 +53,7 @@
             <div class="small-grid">
                 <div class="small-item">
                     <span>บทเรียนถัดไป</span>
-                    <strong id="nextLessonName">Dot Products</strong>
+                    <strong id="nextLessonName">กำลังโหลด...</strong>
                 </div>
                 <div class="small-item">
                     <span>ต่อเนื่อง</span>
@@ -62,13 +62,13 @@
             </div>
 
             <div class="status-block">
-                <a class="status-item status-button" id="skill" href="stages.html">
-                    <strong>ทักษะ</strong>
-                    <span class="hint" id="skillHint">สำรวจบทเรียนเรขาคณิตของคุณ</span>
+                <a class="status-item status-button" id="skill" href="review.html">
+                    <strong>ทบทวนสูตรและทฤษฎี</strong>
+                    <span class="hint" id="skillHint">เลือกหัวข้อเพื่อดูสูตรและทฤษฎีทั้งหมด</span>
                 </a>
-                <a class="status-item status-button" id="achievement" href="achievements.html">
-                    <strong>ความสำเร็จ</strong>
-                    <span class="hint" id="achievementHint">Lorem ipsum dolor sit amet</span>
+                <a class="status-item status-button" href="infinite-mode.html">
+                    <strong>โหมดท้าทาย</strong>
+                    <span class="hint">ทดสอบความรู้แบบไม่สิ้นสุด</span>
                 </a>
             </div>
         </div>
