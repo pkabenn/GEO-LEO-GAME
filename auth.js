@@ -1,6 +1,6 @@
 // Firebase v9+ modular SDK imports
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, FacebookAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 import { syncFirestoreToLocal } from './firebase-db.js';
 
@@ -142,18 +142,6 @@ function signInWithGoogle() {
 }
 
 /**
- * ฟังก์ชันสำหรับเริ่มกระบวนการลงชื่อเข้าใช้ด้วย Facebook
- */
-function signInWithFacebook() {
-    const provider = new FacebookAuthProvider(); // Use modular provider
-    signInWithPopup(auth, provider) // Use modular signInWithPopup
-        .catch(error => {
-            console.error("Facebook Sign-In Error:", error);
-            alert(`เกิดข้อผิดพลาดในการลงชื่อเข้าใช้ด้วย Facebook: ${error.message}`);
-        });
-}
-
-/**
  * ฟังก์ชันสำหรับลงชื่อออกจากระบบ
  */
 function signOutUser() {
@@ -170,5 +158,4 @@ function signOutUser() {
 // Expose auth and sign-in/out functions globally for other scripts to access
 window.auth = auth;
 window.signInWithGoogle = signInWithGoogle;
-window.signInWithFacebook = signInWithFacebook;
 window.signOutUser = signOutUser;
