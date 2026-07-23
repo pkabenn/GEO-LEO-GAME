@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 3: ทางเดินของจุดและสมการ | Geometry Leo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Alpine.js for interactivity -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'Sarabun', sans-serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4 { font-family: 'EB Garamond', serif; }
+        svg { touch-action: none; }
+        .katex { font-size: 1.1em !important; }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 3: ทางเดินของจุดและสมการ</h1>
+                    <p class="text-slate-400 text-sm">Loci and Their Equations</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()">
+            <!-- Topic 1: Locus and Equation -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800 rounded-2xl shadow-lg border border-white/10">
+                <div class="p-6 border-b border-slate-700">
+                    <h2 class="text-2xl font-bold text-slate-100">ทางเดินของจุดและสมการ (ข้อ 32-33)</h2>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลองวงกลม</button>
+                    </div>
+                </div>
+                <!-- Theory Content -->
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><strong>ทางเดินของจุด (Locus)</strong> คือเซตของจุดทั้งหมดที่สอดคล้องกับเงื่อนไขทางเรขาคณิตที่กำหนดให้ สมการของทางเดินของจุดคือสมการพีชคณิตที่พิกัดของทุกจุดบนทางเดินนั้นสอดคล้อง และไม่มีจุดอื่นใดนอกทางเดินที่สอดคล้องกับสมการนั้น</p>
+                    <h4 class="font-bold text-pink-400 pt-4">ปัญหาพื้นฐาน 2 ประการของเรขาคณิตวิเคราะห์</h4>
+                    <ol class="list-decimal list-inside pl-4 space-y-2">
+                        <li>กำหนดสมการมาให้, จงวาดกราฟของสมการนั้น (Plotting the Locus)</li>
+                        <li>กำหนดเงื่อนไขทางเรขาคณิตของทางเดินของจุดมาให้, จงหาสมการของทางเดินนั้น (Finding the Equation)</li>
+                    </ol>
+                    <h4 class="font-bold text-pink-400 pt-4">ตัวอย่าง: สมการของวงกลม (ข้อ 36)</h4>
+                    <p>นี่คือตัวอย่างของปัญหาข้อที่ 2: "จงหาสมการของทางเดินของจุดที่อยู่ห่างจากจุดคงที่ (h, k) เป็นระยะทางคงที่ r เสมอ"</p>
+                    <p>เราทราบว่านี่คือนิยามของวงกลม ให้จุดใดๆ บนทางเดินคือ P(x, y) จากสูตรระยะห่างระหว่างจุด เราจะได้:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ \sqrt{(x-h)^2 + (y-k)^2} = r \]
+                    </div>
+                    <p>เมื่อยกกำลังสองทั้งสองข้าง จะได้สมการมาตรฐานของวงกลม:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ (x-h)^2 + (y-k)^2 = r^2 \]
+                    </div>
+                </div>
+                <!-- Lab Content -->
+                <div x-show="tab === 'lab'" class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-slate-300 block mb-2">จุดศูนย์กลาง (h, k): <span x-text="`(${circle.h.toFixed(1)}, ${circle.k.toFixed(1)})`"></span></label>
+                                <p class="text-xs text-slate-400">ลากจุดสีส้มบนกราฟเพื่อเปลี่ยนตำแหน่ง</p>
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-slate-300 block mb-2">รัศมี (r): <span x-text="circle.r.toFixed(1)"></span></label>
+                                <input type="range" x-model.number="circle.r" min="1" max="10" step="0.1" class="w-full accent-pink-500">
+                            </div>
+                            <div class="bg-black/30 text-slate-100 p-4 rounded-xl font-mono text-xs shadow-inner">
+                                <p class="text-amber-400 font-bold" x-text="circle.equation"></p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="circle-canvas" @pointerdown="dragStart" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10 cursor-crosshair">
+                                <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs>
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="20" y1="220" x2="420" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="420" x2="220" y2="20" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(circle.h)" :cy="toCanvas(circle.k, true)" :r="circle.r * 20" fill="rgba(236, 72, 153, 0.2)" stroke="#ec4899" stroke-width="2" />
+                                <circle :cx="toCanvas(circle.h)" :cy="toCanvas(circle.k, true)" r="7" fill="#f97316" class="cursor-grab"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2: Discussion of an Equation -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800 rounded-2xl shadow-lg border border-white/10">
+                <div class="p-6 border-b border-slate-700">
+                    <h2 class="text-2xl font-bold text-slate-100">การพิจารณาสมการ (ข้อ 43-48)</h2>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลองสมมาตร</button>
+                    </div>
+                </div>
+                <!-- Theory Content -->
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>ในการวิเคราะห์สมการเพื่อวาดกราฟ (ปัญหาข้อที่ 1) เราสามารถพิจารณาคุณสมบัติต่างๆ ได้ดังนี้:</p>
+                    <h4 class="font-bold text-pink-400 pt-4">1. จุดตัดแกน (Intercepts, ข้อ 45)</h4>
+                    <ul class="list-disc list-inside pl-4">
+                        <li><strong>จุดตัดแกน X:</strong> หาได้โดยการแทนค่า y=0 ในสมการแล้วแก้หาค่า x</li>
+                        <li><strong>จุดตัดแกน Y:</strong> หาได้โดยการแทนค่า x=0 ในสมการแล้วแก้หาค่า y</li>
+                    </ul>
+                    <h4 class="font-bold text-pink-400 pt-4">2. การสมมาตร (Symmetry, ข้อ 43)</h4>
+                    <ul class="list-disc list-inside pl-4">
+                        <li><strong>สมมาตรกับแกน X:</strong> ถ้าแทน y ด้วย -y แล้วสมการไม่เปลี่ยนแปลง (เช่นใน y² = 4x)</li>
+                        <li><strong>สมมาตรกับแกน Y:</strong> ถ้าแทน x ด้วย -x แล้วสมการไม่เปลี่ยนแปลง (เช่นใน y = x²)</li>
+                        <li><strong>สมมาตรกับจุดกำเนิด:</strong> ถ้าแทน x ด้วย -x และ y ด้วย -y แล้วสมการไม่เปลี่ยนแปลง (เช่นใน x²+y²=25)</li>
+                    </ul>
+                     <h4 class="font-bold text-pink-400 pt-4">3. เส้นกำกับ (Asymptotes, ข้อ 46-48)</h4>
+                    <p>เส้นกำกับคือเส้นตรงที่กราฟของสมการจะเข้าใกล้มากขึ้นเรื่อยๆ แต่ไม่ตัด เมื่อจุดบนกราฟเคลื่อนที่ออกไปไกลจนถึงระยะอนันต์ มักพบในกราฟไฮเพอร์โบลา</p>
+                </div>
+                <!-- Lab Content -->
+                <div x-show="tab === 'lab'" class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-slate-300 block mb-2">เลือกสมการเพื่อทดสอบการสมมาตร:</label>
+                                <select x-model="symmetry.eq" class="w-full bg-slate-800 border border-slate-600 rounded-md p-2 text-pink-400 font-mono">
+                                    <option value="x^2+y^2=25">x²+y² = 25</option>
+                                    <option value="y^2=4x">y² = 4x</option>
+                                    <option value="y=x^2">y = x²</option>
+                                    <option value="xy=16">xy = 16</option>
+                                </select>
+                            </div>
+                            <div class="bg-black/30 text-slate-100 p-4 rounded-xl font-mono text-xs space-y-2 shadow-inner">
+                                <p><strong>สมการ:</strong> <span x-text="symmetry.eq"></span></p>
+                                <p><strong>สมมาตรกับ:</strong> <span x-text="symmetry.type" class="text-amber-400 font-bold"></span></p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="symmetry-canvas" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="20" y1="220" x2="420" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="420" x2="220" y2="20" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Symmetry lines -->
+                                <line x1="20" y1="220" x2="420" y2="220" stroke="#f97316" stroke-width="2" stroke-dasharray="4,4" x-show="symmetry.showX" />
+                                <line x1="220" y1="20" x2="220" y2="420" stroke="#f97316" stroke-width="2" stroke-dasharray="4,4" x-show="symmetry.showY" />
+                                <circle cx="220" cy="220" r="5" fill="#f97316" x-show="symmetry.showOrigin" />
+                                <!-- Graph path -->
+                                <path :d="symmetry.path" fill="none" stroke="#ec4899" stroke-width="2.5" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">Siceloff, L. P., Wentworth, G., & Smith, D. E. (1922). <i>Analytic Geometry</i>. Ginn and Company.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('pageData', () => ({
+                // --- Circle Lab Data ---
+                circle: {
+                    h: 2,
+                    k: 1,
+                    r: 5,
+                    get equation() {
+                        const hSign = this.h > 0 ? '-' : '+';
+                        const kSign = this.k > 0 ? '-' : '+';
+                        const hVal = Math.abs(this.h.toFixed(1));
+                        const kVal = Math.abs(this.k.toFixed(1));
+                        const rVal = (this.r * this.r).toFixed(1);
+                        return `(x ${hSign} ${hVal})² + (y ${kSign} ${kVal})² = ${rVal}`;
+                    }
+                },
+
+                // --- Symmetry Lab Data ---
+                symmetry: {
+                    eq: 'x^2+y^2=25',
+                    get type() {
+                        switch(this.eq) {
+                            case 'x^2+y^2=25': return 'แกน X, แกน Y, และจุดกำเนิด';
+                            case 'y^2=4x': return 'แกน X';
+                            case 'y=x^2': return 'แกน Y';
+                            case 'xy=16': return 'จุดกำเนิด';
+                            default: return '-';
+                        }
+                    },
+                    get showX() { return this.eq === 'x^2+y^2=25' || this.eq === 'y^2=4x'; },
+                    get showY() { return this.eq === 'x^2+y^2=25' || this.eq === 'y=x^2'; },
+                    get showOrigin() { return this.eq === 'x^2+y^2=25' || this.eq === 'xy=16'; },
+                    get path() {
+                        let d = '';
+                        const scale = 20;
+                        const center = 220;
+                        const toC = (v, isY) => isY ? center - v * scale : center + v * scale;
+
+                        switch(this.eq) {
+                            case 'x^2+y^2=25':
+                                return `M ${toC(5)} ${toC(0, true)} A 100 100 0 1 0 ${toC(-5)} ${toC(0, true)} A 100 100 0 1 0 ${toC(5)} ${toC(0, true)}`;
+                            case 'y^2=4x':
+                                for (let y = -10; y <= 10; y += 0.2) {
+                                    const x = (y*y)/4;
+                                    d += (d === '') ? 'M' : 'L';
+                                    d += `${toC(x)} ${toC(y, true)} `;
+                                }
+                                break;
+                            case 'y=x^2':
+                                for (let x = -10; x <= 10; x += 0.2) {
+                                    const y = x*x;
+                                    d += (d === '') ? 'M' : 'L';
+                                    d += `${toC(x)} ${toC(y, true)} `;
+                                }
+                                break;
+                            case 'xy=16':
+                                for (let x = 0.8; x <= 10; x += 0.2) {
+                                    const y = 16/x;
+                                    d += (d === '') ? 'M' : 'L';
+                                    d += `${toC(x)} ${toC(y, true)} `;
+                                }
+                                d += ' M ';
+                                for (let x = -0.8; x >= -10; x -= 0.2) {
+                                    const y = 16/x;
+                                    d += (d === ' M ') ? '' : 'L';
+                                    d += `${toC(x)} ${toC(y, true)} `;
+                                }
+                                break;
+                        }
+                        return d;
+                    }
+                },
+
+                // --- Canvas Interaction Logic ---
+                isDragging: false,
+                toCanvas(val, isY = false) {
+                    return isY ? 220 - (val * 20) : 220 + (val * 20);
+                },
+                toCartesian(val, isY = false) {
+                    return isY ? (220 - val) / 20 : (val - 220) / 20;
+                },
+                dragStart(e) {
+                    this.isDragging = true;
+                    this.dragMove(e);
+                },
+                dragEnd() {
+                    this.isDragging = false;
+                },
+                dragMove(e) {
+                    if (!this.isDragging) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    this.circle.h = this.toCartesian(clientX - rect.left);
+                    this.circle.k = this.toCartesian(clientY - rect.top, true);
+                },
+
+                init() {
+                    const canvas = document.getElementById('circle-canvas');
+                    canvas.addEventListener('pointermove', this.dragMove.bind(this));
+                    window.addEventListener('pointerup', this.dragEnd.bind(this));
+
+                    // Render MathJax on initial load and when tabs change
+                    this.$watch('tab', () => {
+                        this.$nextTick(() => MathJax.typeset());
+                    });
+                    this.$nextTick(() => MathJax.typeset());
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

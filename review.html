@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ทบทวนบทเรียน | Geometry Leo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('<https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap>');
+        
+        body {
+            font-family: 'Sarabun', sans-serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4 { font-family: 'EB Garamond', serif; }
+        svg { touch-action: none; }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">ทบทวนบทเรียน</h1>
+                    <p class="text-slate-400 text-sm">เลือกบทเรียนที่คุณต้องการทบทวนเนื้อหาและสูตร</p>
+                </div>
+                <a href="index.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้าหลัก
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 custom-scrollbar space-y-6">
+            
+                <a href="chapter1.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 1</h3>
+                    <p class="text-sm text-slate-400 mt-2">บทนำ</p>
+                </a>
+                
+                <a href="chapter2.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 2</h3>
+                    <p class="text-sm text-slate-400 mt-2">ขนาดทางเรขาคณิต</p>
+                </a>
+                
+                <a href="chapter3.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 3</h3>
+                    <p class="text-sm text-slate-400 mt-2">ทางเดินของจุดและสมการ</p>
+                </a>
+                
+                <a href="chapter4.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 4</h3>
+                    <p class="text-sm text-slate-400 mt-2">เส้นตรง</p>
+                </a>
+                
+                <a href="chapter5.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 5</h3>
+                    <p class="text-sm text-slate-400 mt-2">วงกลม</p>
+                </a>
+                
+                <a href="chapter6.html" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 6</h3>
+                    <p class="text-sm text-slate-400 mt-2">การแปลงพิกัด</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 7</h3>
+                    <p class="text-sm text-slate-400 mt-2">พาราโบลา</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 8</h3>
+                    <p class="text-sm text-slate-400 mt-2">วงรี</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 9</h3>
+                    <p class="text-sm text-slate-400 mt-2">ไฮเพอร์โบลา</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 10</h3>
+                    <p class="text-sm text-slate-400 mt-2">ภาคตัดกรวยในกรณีทั่วไป</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 11</h3>
+                    <p class="text-sm text-slate-400 mt-2">พิกัดเชิงขั้ว</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 12</h3>
+                    <p class="text-sm text-slate-400 mt-2">เส้นโค้งบนระนาบขั้นสูง</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 13</h3>
+                    <p class="text-sm text-slate-400 mt-2">จุด ระนาบ และเส้นตรง</p>
+                </a>
+                
+                <a href="#" class="block bg-slate-800 rounded-2xl p-6 shadow-lg border border-white/10 hover:bg-slate-700/50 hover:border-white/20 transition-all transform hover:-translate-y-1">
+                    <h3 class="text-xl font-bold text-amber-400">บทที่ 14</h3>
+                    <p class="text-sm text-slate-400 mt-2">พื้นผิว</p>
+                </a>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            // This page is now static, but we keep this for potential future JS.
+        });
+    </script>
+</body>
+</html>

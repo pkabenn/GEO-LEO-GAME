@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
@@ -6,15 +6,79 @@
     <title>Geometry Leo Game</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .export-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .export-popup-content {
+            background: #1e293b; /* A dark slate color */
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            color: #cbd5e1; /* Light slate color for text */
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .export-popup-content h2 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; text-align: center; }
+        .export-popup-content p { margin-bottom: 1.5rem; color: #94a3b8; text-align: center; }
+        .popup-close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 2rem; color: #94a3b8; cursor: pointer; line-height: 1; }
+        
+        #chapter-export-list {
+            overflow-y: auto;
+            padding-right: 10px; /* space for scrollbar */
+        }
+        .export-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .export-item span { font-weight: 600; }
+        .export-item button {
+            background-color: #f97316;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .export-item button:hover { background-color: #fb923c; }
+        .export-item button:disabled { background-color: #475569; cursor: not-allowed; }
+
+        #pdf-export-status {
+            text-align: center;
+            font-weight: 600;
+            color: #f59e0b;
+        }
+    </style>
 </head>
-<body>
+<body class="is-loading">
     <main class="screen">
         <div class="top-bar">
             <div class="status">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-                <span id="pointsValue">1,250 pts</span>
+                <span id="pointsValue">0 pts</span>
             </div>
             <a class="icon-button profile-logo-button" href="profile.html" aria-label="โปรไฟล์">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -44,7 +108,7 @@
             <article class="info-card">
                 <strong>สถานะปัจจุบัน</strong>
                 <div class="progress-row">
-                    <span class="progress-label" id="stageName">ด่าน 1: เบื้องต้น</span>
+                    <span class="progress-label" id="stageName">ภาพรวม</span>
                     <span id="progressValue">0%</span>
                 </div>
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -53,7 +117,7 @@
             <div class="small-grid">
                 <div class="small-item">
                     <span>บทเรียนถัดไป</span>
-                    <strong id="nextLessonName">Dot Products</strong>
+                    <strong id="nextLessonName">กำลังโหลด...</strong>
                 </div>
                 <div class="small-item">
                     <span>ต่อเนื่อง</span>
@@ -62,20 +126,123 @@
             </div>
 
             <div class="status-block">
-                <a class="status-item status-button" id="skill" href="stages.html">
-                    <strong>ทักษะ</strong>
-                    <span class="hint" id="skillHint">สำรวจบทเรียนเรขาคณิตของคุณ</span>
+                <a class="status-item status-button" id="skill" href="review.html">
+                    <strong>ทบทวนสูตรและทฤษฎี</strong>
+                    <span class="hint" id="skillHint">เลือกหัวข้อเพื่อดูสูตรและทฤษฎีทั้งหมด</span>
                 </a>
-                <a class="status-item status-button" id="achievement" href="achievements.html">
-                    <strong>ความสำเร็จ</strong>
-                    <span class="hint" id="achievementHint">Lorem ipsum dolor sit amet</span>
+                <a id="open-export-popup-btn" class="status-item status-button" style="cursor: pointer;">
+                    <strong>ส่งออกเป็น PDF</strong>
+                    <span class="hint">บันทึกบทเรียนเป็นไฟล์ PDF</span>
                 </a>
             </div>
         </div>
     </main>
 
+    <div id="export-popup" class="export-popup-overlay" style="display: none;">
+        <div class="export-popup-content">
+            <button id="close-export-popup" class="popup-close-btn">&times;</button>
+            <h2>ส่งออกบทเรียนเป็น PDF</h2>
+            <p>เลือกบทเรียนที่คุณต้องการบันทึกเป็นไฟล์ PDF สำหรับอ่านทบทวน</p>
+            <div id="chapter-export-list">
+                <!-- Chapter list will be generated by JS -->
+            </div>
+            <div id="pdf-export-status" style="display: none;">
+                <p>กำลังสร้างไฟล์ PDF, กรุณารอสักครู่...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoVYepjyufBil9wRCcB/+HmGevS1UA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="script.js"></script>
     <script type="module" src="auth.js"></script>
     <script type="module" src="index.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const openExportPopupBtn = document.getElementById('open-export-popup-btn');
+            const exportPopup = document.getElementById('export-popup');
+            const closeExportPopupBtn = document.getElementById('close-export-popup');
+            const chapterListContainer = document.getElementById('chapter-export-list');
+            const exportStatus = document.getElementById('pdf-export-status');
+
+            const chapters = [
+                { title: 'บทที่ 1: บทนำ', url: 'chapter1.html' },
+                { title: 'บทที่ 2: ขนาดทางเรขาคณิต', url: 'chapter2.html' },
+                { title: 'บทที่ 3: ทางเดินของจุดและสมการ', url: 'chapter3.html' },
+                { title: 'บทที่ 4: เส้นตรง', url: 'chapter4.html' },
+                { title: 'บทที่ 5: วงกลม', url: 'chapter5.html' },
+                { title: 'บทที่ 6: การแปลงพิกัด', url: 'chapter6.html' },
+            ];
+
+            function populateChapterList() {
+                chapterListContainer.innerHTML = '';
+                chapters.forEach(chapter => {
+                    const item = document.createElement('div');
+                    item.className = 'export-item';
+                    item.innerHTML = `
+                        <span>${chapter.title}</span>
+                        <button data-url="${chapter.url}" data-title="${chapter.title.replace(/:/g, '')}">ส่งออก</button>
+                    `;
+                    chapterListContainer.appendChild(item);
+                });
+            }
+
+            async function exportChapterToPdf(chapterUrl, chapterTitle) {
+                exportStatus.style.display = 'block';
+                const exportButtons = chapterListContainer.querySelectorAll('button');
+                exportButtons.forEach(btn => btn.disabled = true);
+
+                const iframe = document.createElement('iframe');
+                iframe.style.position = 'absolute';
+                iframe.style.left = '-9999px';
+                iframe.style.width = '840px'; // Match the content width
+                document.body.appendChild(iframe);
+
+                iframe.src = chapterUrl;
+
+                iframe.onload = () => {
+                    const { jsPDF } = window.jspdf;
+                    const content = iframe.contentWindow.document.querySelector('.w-full.max-w-\\[840px\\]');
+                    
+                    if (!content) {
+                        alert('ไม่สามารถหาเนื้อหาสำหรับส่งออกได้');
+                        cleanup();
+                        return;
+                    }
+
+                    html2canvas(content, { scale: 2, useCORS: true, backgroundColor: '#080b16' }).then(canvas => {
+                        const imgData = canvas.toDataURL('image/png');
+                        const pdf = new jsPDF('p', 'mm', 'a4');
+                        const pdfWidth = pdf.internal.pageSize.getWidth();
+                        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                        
+                        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                        pdf.save(`${chapterTitle}.pdf`);
+                        cleanup();
+                    });
+                };
+
+                function cleanup() {
+                    document.body.removeChild(iframe);
+                    exportStatus.style.display = 'none';
+                    exportButtons.forEach(btn => btn.disabled = false);
+                }
+            }
+
+            openExportPopupBtn.addEventListener('click', () => { exportPopup.style.display = 'flex'; });
+            closeExportPopupBtn.addEventListener('click', () => { exportPopup.style.display = 'none'; });
+            exportPopup.addEventListener('click', (event) => { if (event.target === exportPopup) { exportPopup.style.display = 'none'; } });
+
+            chapterListContainer.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    const url = e.target.dataset.url;
+                    const title = e.target.dataset.title;
+                    exportChapterToPdf(url, title);
+                }
+            });
+
+            populateChapterList();
+        });
+    </script>
 </body>
 </html>
