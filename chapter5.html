@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 5: วงกลม | Geometry Leo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=Crimson+Text:ital,wght@0,400;0,700;1,400&display=swap');
+        body {
+            font-family: 'Crimson Text', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'Crimson Text', serif; }
+        svg { touch-action: none; }
+        .katex { font-size: 1.1em !important; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 5: วงกลม</h1>
+                    <p class="text-slate-400 text-sm">The Circle</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()">
+            
+            <!-- Topic 1: Standard Equation of a Circle -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">นิยามและสมการมาตรฐานของวงกลม (§90-92)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">เครื่องมือสร้างวงกลม</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><strong>วงกลม (Circle)</strong> คือทางเดินของจุด \(P(x,y)\) ซึ่งมีระยะห่างคงที่ \(r\) (รัศมี) จากจุดคงที่ \(C(a,b)\) (จุดศูนย์กลาง).</p>
+                    <p>จากสูตรระยะทาง \(\sqrt{(x-a)^2 + (y-b)^2} = r\), เมื่อยกกำลังสองทั้งสองข้าง จะได้ <strong>สมการมาตรฐาน (Standard Form)</strong>:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ (x-a)^2 + (y-b)^2 = r^2 \]</div>
+                    <p>เมื่อกระจายสมการมาตรฐาน จะได้ <strong>สมการรูปแบบทั่วไป (General Form)</strong>:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ x^2 + y^2 + Dx + Ey + F = 0 \]</div>
+                    <p>สมการนี้จะเป็นวงกลมจริงก็ต่อเมื่อ \(D^2 + E^2 - 4F > 0\).</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุดศูนย์กลาง (สีส้ม) หรือปรับแถบเลื่อนรัศมี เพื่อดูสมการที่เปลี่ยนไป</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-slate-300 block mb-2">รัศมี (r): <span x-text="circleBuilder.r.toFixed(1)"></span></label>
+                                <input type="range" x-model.number="circleBuilder.r" min="1" max="10" step="0.1" class="w-full accent-pink-500">
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-xs shadow-inner space-y-2">
+                                <p class="text-amber-400 font-bold">Standard:</p> <span x-html="circleBuilder.standardEq"></span>
+                                <p class="text-green-400 font-bold">General:</p> <span x-html="circleBuilder.generalEq"></span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="builder-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(circleBuilder.a)" :cy="toCanvas(circleBuilder.b, true)" :r="circleBuilder.r * 20" fill="rgba(236, 72, 153, 0.2)" stroke="#ec4899" stroke-width="2" />
+                                <circle :cx="toCanvas(circleBuilder.a)" :cy="toCanvas(circleBuilder.b, true)" r="7" fill="#f97316" class="cursor-grab" data-point="center"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2: Circle through Three Points -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">วงกลมที่ผ่านจุดสามจุด (§93-94)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>สมการวงกลมมีค่าคงที่ 3 ตัว (a, b, r หรือ D, E, F) ดังนั้นเราจึงต้องการเงื่อนไข 3 ประการเพื่อกำหนดวงกลมหนึ่งวงโดยเฉพาะ</p>
+                    <p>เงื่อนไขที่พบบ่อยคือการกำหนดให้วงกลมผ่านจุด 3 จุดที่ไม่อยู่บนเส้นตรงเดียวกัน จุดศูนย์กลางของวงกลมนี้คือ <strong>จุดศูนย์กลางวงล้อม (Circumcenter)</strong> ซึ่งเป็นจุดตัดของเส้นแบ่งครึ่งและตั้งฉากของด้านทั้งสามของสามเหลี่ยม</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400" x-text="threePoint.instruction"></p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner space-y-2">
+                                <p>Center: <span class="text-amber-400" x-text="threePoint.center"></span></p>
+                                <p>Radius: <span class="text-amber-400" x-text="threePoint.radius"></span></p>
+                            </div>
+                            <button @click="threePoint.reset()" class="w-full bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 rounded-lg py-2 font-bold transition">รีเซ็ตจุด</button>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="three-point-canvas" @click="threePoint.addPoint($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10 cursor-crosshair">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(threePoint.c.x)" :cy="toCanvas(threePoint.c.y, true)" :r="threePoint.r * 20" fill="none" stroke="#ec4899" stroke-width="2" x-show="threePoint.r > 0"/>
+                                <template x-for="(p, i) in threePoint.points">
+                                    <circle :cx="toCanvas(p.x)" :cy="toCanvas(p.y, true)" r="5" fill="#f97316"/>
+                                </template>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 3: Tangents and Normals -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">เส้นสัมผัสและเส้นปกติ (Tangents and Normals) [§95-98]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><strong>เส้นสัมผัส (Tangent)</strong> คือเส้นตรงที่ตัดวงกลมที่จุดเดียวเท่านั้น. <strong>เส้นปกติ (Normal)</strong> คือเส้นที่ตั้งฉากกับเส้นสัมผัส ณ จุดสัมผัส และจะผ่านจุดศูนย์กลางของวงกลมเสมอ</p>
+                    <p>สมการเส้นสัมผัสวงกลม \(x^2+y^2=r^2\) ที่จุด \((x_1, y_1)\) คือ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ x_1x + y_1y = r^2 \]</div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุด P (สีส้ม) ไปตามขอบวงกลมเพื่อดูเส้นสัมผัสและเส้นปกติ</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner grid grid-cols-2 gap-x-4 gap-y-2">
+                                <span class="text-slate-400">Tangent Slope:</span><span class="text-amber-400 font-bold text-right" x-text="tangent.m_tan"></span>
+                                <span class="text-slate-400">Normal Slope:</span><span class="text-pink-400 font-bold text-right" x-text="tangent.m_norm"></span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="tangent-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(tangent.c.x)" :cy="toCanvas(tangent.c.y, true)" :r="tangent.r * 20" fill="rgba(236, 72, 153, 0.1)" stroke="#ec4899" stroke-width="1" />
+                                <path :d="tangent.tangentPath" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                                <path :d="tangent.normalPath" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                <circle :cx="toCanvas(tangent.p.x)" :cy="toCanvas(tangent.p.y, true)" r="7" fill="#f97316" class="cursor-grab" data-point="p"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 4: Radical Axis -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">แกนรังสี (Radical Axis) [§101-102]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><strong>แกนรังสี (Radical Axis)</strong> ของวงกลมสองวง คือทางเดินของจุดที่กำลังของจุดนั้นเทียบกับวงกลมทั้งสองมีค่าเท่ากัน. หากวงกลมตัดกัน แกนรังสีคือเส้นตรงที่ลากผ่านจุดตัดทั้งสอง</p>
+                    <p>ให้สมการวงกลมคือ \(S = x^2+y^2+D_1x+E_1y+F_1=0\) และ \(S' = x^2+y^2+D_2x+E_2y+F_2=0\). สมการของแกนรังสีคือ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ S - S' = 0 \]</div>
+                    <p>ซึ่งจะได้ \((D_1-D_2)x + (E_1-E_2)y + (F_1-F_2) = 0\), ซึ่งเป็นสมการเส้นตรง</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุดศูนย์กลาง (สีส้ม, สีฟ้า) และปรับรัศมีของวงกลมทั้งสอง</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-pink-400 block mb-2">วงกลม 1 (r₁): <span x-text="radical.c1.r.toFixed(1)"></span></label>
+                                <input type="range" x-model.number="radical.c1.r" min="1" max="8" step="0.1" class="w-full accent-pink-500">
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-blue-400 block mb-2">วงกลม 2 (r₂): <span x-text="radical.c2.r.toFixed(1)"></span></label>
+                                <input type="range" x-model.number="radical.c2.r" min="1" max="8" step="0.1" class="w-full accent-blue-500">
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="radical-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(radical.c1.a)" :cy="toCanvas(radical.c1.b, true)" :r="radical.c1.r * 20" fill="rgba(236, 72, 153, 0.2)" stroke="#ec4899" stroke-width="2" />
+                                <circle :cx="toCanvas(radical.c2.a)" :cy="toCanvas(radical.c2.b, true)" :r="radical.c2.r * 20" fill="rgba(59, 130, 246, 0.2)" stroke="#3b82f6" stroke-width="2" />
+                                <path :d="radical.axisPath" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="5,5"/>
+                                <circle :cx="toCanvas(radical.c1.a)" :cy="toCanvas(radical.c1.b, true)" r="7" fill="#f97316" class="cursor-grab" data-point="c1"/>
+                                <circle :cx="toCanvas(radical.c2.a)" :cy="toCanvas(radical.c2.b, true)" r="7" fill="#0ea5e9" class="cursor-grab" data-point="c2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">ดัดแปลงจาก Siceloff, Wentworth, & Smith (1922). <i>Analytic Geometry</i>. Chapter V.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('pageData', () => ({
+                isDragging: false, dragTarget: null, dragPoint: '',
+                toCanvas(val, isY = false) { return isY ? 220 - (val * 20) : 220 + (val * 20); },
+                toCartesian(val, isY = false) { return isY ? (220 - val) / 20 : (val - 220) / 20; },
+
+                // --- Lab 1: Circle Builder ---
+                circleBuilder: {
+                    a: 2, b: -3, r: 5,
+                    get standardEq() {
+                        const a_str = `(x ${this.a > 0 ? '-' : '+'} ${Math.abs(this.a).toFixed(1)})^2`;
+                        const b_str = `(y ${this.b > 0 ? '-' : '+'} ${Math.abs(this.b).toFixed(1)})^2`;
+                        return `${a_str} + ${b_str} = ${this.r.toFixed(1)}^2`;
+                    },
+                    get generalEq() {
+                        const D = -2 * this.a;
+                        const E = -2 * this.b;
+                        const F = this.a**2 + this.b**2 - this.r**2;
+                        return `x^2+y^2 ${D>=0?'+':''}${D.toFixed(1)}x ${E>=0?'+':''}${E.toFixed(1)}y ${F>=0?'+':''}${F.toFixed(1)} = 0`;
+                    }
+                },
+
+                // --- Lab 2: Circle through Three Points ---
+                threePoint: {
+                    points: [],
+                    c: {x:0, y:0}, r: 0,
+                    get instruction() {
+                        const count = this.points.length;
+                        if (count === 0) return 'คลิกบนกราฟเพื่อวางจุด P₁';
+                        if (count === 1) return 'คลิกเพื่อวางจุด P₂';
+                        if (count === 2) return 'คลิกเพื่อวางจุด P₃ และสร้างวงกลม';
+                        return 'คำนวณวงกลมเรียบร้อยแล้ว กดรีเซ็ตเพื่อเริ่มต้นใหม่';
+                    },
+                    get center() { return this.r > 0 ? `(${this.c.x.toFixed(2)}, ${this.c.y.toFixed(2)})` : 'N/A'; },
+                    get radius() { return this.r > 0 ? this.r.toFixed(2) : 'N/A'; },
+                    addPoint(e) {
+                        if (this.points.length >= 3) return;
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const x = this.$data.toCartesian(e.clientX - rect.left);
+                        const y = this.$data.toCartesian(e.clientY - rect.top, true);
+                        this.points.push({ x: Math.round(x), y: Math.round(y) });
+                        if (this.points.length === 3) this.calculateCircle();
+                    },
+                    calculateCircle() {
+                        const [p1, p2, p3] = this.points;
+                        const D = 2 * (p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y));
+                        if (Math.abs(D) < 1e-9) { this.r = 0; return; } // Collinear
+                        const p1sq = p1.x**2 + p1.y**2;
+                        const p2sq = p2.x**2 + p2.y**2;
+                        const p3sq = p3.x**2 + p3.y**2;
+                        this.c.x = (p1sq * (p2.y - p3.y) + p2sq * (p3.y - p1.y) + p3sq * (p1.y - p2.y)) / D;
+                        this.c.y = (p1sq * (p3.x - p2.x) + p2sq * (p1.x - p3.x) + p3sq * (p2.x - p1.x)) / D;
+                        this.r = Math.sqrt((p1.x - this.c.x)**2 + (p1.y - this.c.y)**2);
+                    },
+                    reset() { this.points = []; this.r = 0; }
+                },
+
+                // --- Lab 3: Tangents and Normals ---
+                tangent: {
+                    c: {x: 0, y: 0}, r: 8, p: {x: 8, y: 0},
+                    get m_tan() {
+                        const dx = this.p.x - this.c.x;
+                        const dy = this.p.y - this.c.y;
+                        if (Math.abs(dy) < 1e-9) return 'ไม่นิยาม';
+                        return (-dx / dy).toFixed(2);
+                    },
+                    get m_norm() {
+                        const dx = this.p.x - this.c.x;
+                        const dy = this.p.y - this.c.y;
+                        if (Math.abs(dx) < 1e-9) return 'ไม่นิยาม';
+                        return (dy / dx).toFixed(2);
+                    },
+                    get tangentPath() {
+                        const m = parseFloat(this.m_tan);
+                        if (isNaN(m)) return `M ${this.$data.toCanvas(this.p.x)} 0 L ${this.$data.toCanvas(this.p.x)} 440`;
+                        const y1 = m * (-11 - this.p.x) + this.p.y;
+                        const y2 = m * (11 - this.p.x) + this.p.y;
+                        return `M ${this.$data.toCanvas(-11)} ${this.$data.toCanvas(y1, true)} L ${this.$data.toCanvas(11)} ${this.$data.toCanvas(y2, true)}`;
+                    },
+                    get normalPath() {
+                        return `M ${this.$data.toCanvas(this.c.x)} ${this.$data.toCanvas(this.c.y, true)} L ${this.$data.toCanvas(this.p.x)} ${this.$data.toCanvas(this.p.y, true)}`;
+                    }
+                },
+
+                // --- Lab 4: Radical Axis ---
+                radical: {
+                    c1: {a: -4, b: 0, r: 3}, c2: {a: 4, b: 2, r: 4},
+                    get axisPath() {
+                        const D1 = -2 * this.c1.a, E1 = -2 * this.c1.b, F1 = this.c1.a**2 + this.c1.b**2 - this.c1.r**2;
+                        const D2 = -2 * this.c2.a, E2 = -2 * this.c2.b, F2 = this.c2.a**2 + this.c2.b**2 - this.c2.r**2;
+                        const A = D1 - D2, B = E1 - E2, C = F1 - F2;
+                        if (Math.abs(B) > 1e-9) {
+                            const y1 = (-A * -11 - C) / B;
+                            const y2 = (-A * 11 - C) / B;
+                            return `M ${this.$data.toCanvas(-11)} ${this.$data.toCanvas(y1, true)} L ${this.$data.toCanvas(11)} ${this.$data.toCanvas(y2, true)}`;
+                        } else if (Math.abs(A) > 1e-9) {
+                            const x = -C / A;
+                            return `M ${this.$data.toCanvas(x)} 0 L ${this.$data.toCanvas(x)} 440`;
+                        }
+                        return '';
+                    }
+                },
+
+                // --- Canvas Interaction Logic ---
+                dragStart(e) {
+                    if (!e.target.dataset.point) return;
+                    this.isDragging = true;
+                    this.dragTarget = e.target.closest('svg')?.id;
+                    this.dragPoint = e.target.dataset.point;
+                    window.addEventListener('pointermove', this.dragMove);
+                    window.addEventListener('pointerup', this.dragEnd);
+                    this.dragMove(e);
+                },
+                dragEnd() {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    window.removeEventListener('pointermove', this.dragMove);
+                    window.removeEventListener('pointerup', this.dragEnd);
+                },
+                dragMove(e) {
+                    if (!this.isDragging || !this.dragTarget) return;
+                    const rect = document.getElementById(this.dragTarget).getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    let newX = this.toCartesian(clientX - rect.left);
+                    let newY = this.toCartesian(clientY - rect.top, true);
+
+                    if (this.dragTarget === 'builder-canvas') {
+                        this.circleBuilder.a = newX;
+                        this.circleBuilder.b = newY;
+                    } else if (this.dragTarget === 'tangent-canvas') {
+                        const angle = Math.atan2(newY - this.tangent.c.y, newX - this.tangent.c.x);
+                        this.tangent.p.x = this.tangent.c.x + this.tangent.r * Math.cos(angle);
+                        this.tangent.p.y = this.tangent.c.y + this.tangent.r * Math.sin(angle);
+                    } else if (this.dragTarget === 'radical-canvas') {
+                        if (this.dragPoint === 'c1') {
+                            this.radical.c1.a = newX;
+                            this.radical.c1.b = newY;
+                        } else if (this.dragPoint === 'c2') {
+                            this.radical.c2.a = newX;
+                            this.radical.c2.b = newY;
+                        }
+                    }
+                },
+
+                init() {
+                    this.dragMove = this.dragMove.bind(this);
+                    this.dragEnd = this.dragEnd.bind(this);
+                    this.$nextTick(() => MathJax.typeset());
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

@@ -8,6 +8,38 @@ const state = {
 };
 
 /**
+ * Updates the user's game state by adding points and EXP. It also handles leveling up.
+ * This function is now local to stage-view.js to prevent console manipulation.
+ *
+ * @param {object} statsToAdd - An object containing the stats to add.
+ * @param {number} statsToAdd.points - The number of points to add.
+ * @param {number} statsToAdd.exp - The amount of experience to add.
+ */
+function updateStatsOnCorrectAnswer(statsToAdd) {
+    const defaultGameState = {
+        points: 0,
+        level: 1,
+        exp: 0,
+        nextLevelExp: 100,
+    };
+
+    let gameState = window.loadJsonStorage('geometryLeoGameState', defaultGameState);
+
+    gameState.points = (gameState.points || 0) + (statsToAdd.points || 0);
+    gameState.exp = (gameState.exp || 0) + (statsToAdd.exp || 0);
+
+    // --- Level Up Logic ---
+    while (gameState.exp >= gameState.nextLevelExp) {
+        gameState.level++;
+        gameState.exp -= gameState.nextLevelExp;
+        gameState.nextLevelExp = Math.floor(gameState.nextLevelExp * 1.5);
+    }
+
+    window.saveJsonStorage('geometryLeoGameState', gameState);
+    console.log('User stats updated:', gameState);
+}
+
+/**
  * Proceeds to the next problem or finishes the stage.
  */
 function nextProblem() {
@@ -79,8 +111,22 @@ function showResultPopup(isCorrect, problem) {
         </div>
     `;
 
-    // Add to body and attach event listener
     document.body.appendChild(overlay);
+
+    // Render math in the explanation using KaTeX
+    if (window.renderMathInElement) {
+        const explanationEl = overlay.querySelector('.result-explanation');
+        if (explanationEl) {
+            window.renderMathInElement(explanationEl, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false,
+                output: 'mathml'
+            });
+        }
+    }
 
     const nextButton = document.getElementById('popup-next-button');
     if (isLastProblem) {
@@ -180,9 +226,7 @@ function handleAnswer(selectedOptionId, problem) {
     // Update user score, EXP, etc.
     if (isCorrect) {
         console.log("Correct answer! Award points.");
-        if (window.updateUserStats) {
-            window.updateUserStats({ points: 100, exp: 50 });
-        }
+        updateStatsOnCorrectAnswer({ points: 100, exp: 50 });
     } else {
         console.log("Incorrect answer.");
     }
@@ -219,7 +263,8 @@ function renderCurrentProblem() {
     // Create question text
     const question = document.createElement('p');
     question.className = 'problem-question';
-    question.innerHTML = problem.questionText; // Keep innerHTML for math formatting
+    // Use innerHTML to allow KaTeX to parse math formulas within the question.
+    question.innerHTML = problem.questionText;
     problemContainer.appendChild(question);
 
     // Render based on problem type
@@ -246,7 +291,8 @@ function renderCurrentProblem() {
 
         const text = document.createElement('span');
         text.className = 'option-text';
-        text.innerHTML = option.text; // Keep innerHTML for math formatting
+        // Use innerHTML here as well to allow math formulas in options.
+        text.innerHTML = option.text;
 
         button.appendChild(prefix);
         button.appendChild(text);
@@ -256,6 +302,18 @@ function renderCurrentProblem() {
     });
     problemContainer.appendChild(optionsContainer);
 
+    // Render mathematical expressions using KaTeX
+    if (window.renderMathInElement) {
+        window.renderMathInElement(problemContainer, {
+            delimiters: [
+                {left: "$$", right: "$$", display: true},
+                {left: "$", right: "$", display: false}
+            ],
+            throwOnError: false,
+            output: 'mathml'
+        });
+    }
+
 }
 
 /**
@@ -264,34 +322,75 @@ function renderCurrentProblem() {
 function initializePage() {
     const params = new URLSearchParams(window.location.search);
     const stageId = params.get('id');
+    const problemContainer = document.getElementById('problem-container');
 
-    if (!stageId) {
-        window.location.href = 'stages.html'; // Redirect if no ID is provided
-        return;
-    }
-
-    let stage = null;
-    // Search for the stage within the new nested structure
-    for (const topic of topics) {
-        const foundStage = topic.stages.find(s => s.id === stageId);
-        if (foundStage) {
-            stage = foundStage;
-            break; // Exit the loop once the stage is found
-        }
-    }
-
-    if (!stage) {
-        const problemContainer = document.getElementById('problem-container');
+    // Enhanced check for a valid stage ID from the URL
+    if (!stageId || stageId === 'undefined') {
+        console.error('Invalid or missing stage ID in URL:', stageId);
         if (problemContainer) {
-            problemContainer.innerHTML = '<h2>ไม่พบด่านที่ระบุ</h2><p>กรุณากลับไปเลือกด่านใหม่อีกครั้ง</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
+            problemContainer.innerHTML = '<h2>ID ของด่านไม่ถูกต้อง</h2><p>ไม่สามารถโหลดข้อมูลด่านได้เนื่องจาก ID ที่ระบุใน URL ไม่ถูกต้องหรือไม่สมบูรณ์</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
         }
+        document.body.classList.remove('is-loading');
         return;
     }
 
-    state.currentStage = stage;
-    state.currentProblemIndex = 0; // Start with the first problem
+    try {
+        // --- Security Check: Verify if the stage is unlocked before fetching data ---
+        const completedStages = window.loadJsonStorage('completedStages', []);
+        // Use optional chaining (?.) and nullish coalescing (||) to prevent errors if a topic has no 'stages' array.
+        const allStageIdsInOrder = topics.flatMap(topic => topic.stages?.map(s => s.id) || []);
 
-    renderCurrentProblem();
+        const stageIndex = allStageIdsInOrder.indexOf(stageId);
+        const isFirstStage = stageIndex === 0;
+        const prevStageId = isFirstStage ? null : allStageIdsInOrder[stageIndex - 1];
+        const isUnlocked = isFirstStage || completedStages.includes(prevStageId);
+
+        if (!isUnlocked) {
+            console.warn(`Access denied to locked stage: ${stageId}`);
+            if (problemContainer) {
+                problemContainer.innerHTML = '<h2>ด่านนี้ยังไม่ปลดล็อก</h2><p>กรุณาผ่านด่านก่อนหน้าเพื่อปลดล็อกด่านนี้</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
+            }
+            document.body.classList.remove('is-loading');
+            return;
+        }
+
+        // Fetch the specific stage data
+        let stage = null;
+        for (const topic of topics) {
+            // Use optional chaining here as well for safety
+            const foundStage = topic.stages?.find(s => s.id === stageId);
+            if (foundStage) {
+                stage = foundStage;
+                break;
+            }
+        }
+
+        // More robust validation: Check if the stage was found, is a valid object,
+        // and contains a non-empty array of problems.
+        if (!stage || !Array.isArray(stage.problems) || stage.problems.length === 0) {
+            // Log the problematic stage data for easier debugging.
+            console.error("Stage data is invalid or has no problems. Stage ID:", stageId, "Found Stage Object:", stage);
+            // Throw a specific error to be handled by the catch block.
+            throw new Error("Stage data is invalid or missing problems.");
+        }
+
+        state.currentStage = stage;
+        state.currentProblemIndex = 0;
+        renderCurrentProblem();
+
+    } catch (error) {
+        console.error("Error initializing stage view:", error.message);
+        if (problemContainer) {
+            // Provide a more specific error message based on the error type.
+            if (error.message.includes("invalid")) {
+                problemContainer.innerHTML = '<h2>ข้อมูลด่านไม่สมบูรณ์</h2><p>ด่านที่เลือกไม่มีโจทย์ปัญหาอยู่ หรือข้อมูลไม่ถูกต้อง กรุณาตรวจสอบข้อมูลในฐานข้อมูล</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
+            } else {
+                problemContainer.innerHTML = '<h2>ไม่พบด่านที่ระบุ</h2><p>ไม่พบข้อมูลของด่านนี้ในระบบ กรุณากลับไปเลือกด่านใหม่อีกครั้ง</p><a href="stages.html" class="primary-button">กลับไปเลือกด่าน</a>';
+            }
+        }
+    } finally {
+        document.body.classList.remove('is-loading');
+    }
 }
 
 // Run initialization logic when the DOM is fully loaded.
