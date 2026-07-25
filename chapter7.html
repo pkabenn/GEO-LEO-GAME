@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 7: พาราโบลา | Geometry Leo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script type="text/javascript" charset="UTF-8" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.6.1/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.6.1/distrib/jsxgraph.css" />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'EB Garamond', serif; }
+        .jxgbox { background-color: rgba(0,0,0,0.2); border-radius: 0.75rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 7: พาราโบลา</h1>
+                    <p class="text-slate-400 text-sm">The Parabola</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()" x-init="init()">
+            
+            <!-- Section 1: Definition -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">1. นิยามของภาคตัดกรวยและพาราโบลา (§112-114)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและนิยาม</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><b>ภาคตัดกรวย (Conic Section)</b> คือทางเดินของจุด (locus of a point) ที่เคลื่อนที่ไปโดยที่อัตราส่วนของระยะห่างจากจุดคงที่จุดหนึ่ง ซึ่งเรียกว่า <b>จุดโฟกัส (Focus)</b> กับระยะห่างจากเส้นตรงคงที่เส้นหนึ่ง ซึ่งเรียกว่า <b>เส้นไดเรกตริกซ์ (Directrix)</b> มีค่าคงที่เสมอ ค่าคงที่นี้เรียกว่า <b>ค่าความเยื้องศูนย์กลาง (Eccentricity)</b> และใช้สัญลักษณ์แทนด้วย $e$</p>
+                    <p><b>พาราโบลา (Parabola)</b> คือภาคตัดกรวยที่มีค่าความเยื้องศูนย์กลางเป็น 1 ($e=1$) นั่นหมายความว่า สำหรับทุกๆ จุด $P$ ใดๆ บนพาราโบลา ระยะห่างจากจุด $P$ ไปยังจุดโฟกัส $F$ จะมีค่าเท่ากับระยะห่างจากจุด $P$ ไปยังเส้นไดเรกตริกซ์ $l$ เสมอ</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        $$ FP = QP $$
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="definitionLab" x-init="init('def-visualizer')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Definition Visualizer</h4>
+                    <div id="def-visualizer" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="text-center mt-2 font-mono" x-html="info"></div>
+                </div>
+            </div>
+
+            <!-- Section 2: Standard Equation -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">2. การพิสูจน์สมการมาตรฐานของพาราโบลา (§115-117)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>เพื่อหาสมการของพาราโบลาในรูปแบบที่ง่ายที่สุด เราจะกำหนดให้จุดกำเนิด $(0,0)$ อยู่กึ่งกลางระหว่างจุดโฟกัสและเส้นไดเรกตริกซ์ และให้แกน $x$ ตั้งฉากกับเส้นไดเรกตริกซ์</p>
+                    <p>ให้จุดโฟกัส $F$ อยู่ที่พิกัด $(p, 0)$ และเส้นไดเรกตริกซ์ $l$ คือเส้นตรง $x = -p$ สำหรับจุด $P(x,y)$ ใดๆ บนพาราโบลา จากนิยาม $FP = QP$ จะได้ว่า:</p>
+                    $$ \sqrt{(x-p)^2 + (y-0)^2} = x - (-p) = x+p $$
+                    <p>เมื่อยกกำลังสองทั้งสองข้างของสมการ:</p>
+                    $$ (x-p)^2 + y^2 = (x+p)^2 $$
+                    $$ x^2 - 2px + p^2 + y^2 = x^2 + 2px + p^2 $$
+                    <p>เมื่อลดรูปสมการ จะได้สมการมาตรฐานของพาราโบลาที่เปิดตามแนวแกน $x$:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        $$ y^2 = 4px $$
+                    </div>
+                    <p>ในทำนองเดียวกัน หากพาราโบลาเปิดตามแนวแกน $y$ โดยมีจุดโฟกัสที่ $(0, p)$ และเส้นไดเรกตริกซ์คือ $y = -p$ จะได้สมการเป็น $x^2 = 4py$</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="equationBuilderLab" x-init="init('eq-builder')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Equation Builder</h4>
+                    <div id="eq-builder" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="mt-4 text-center">
+                        <label class="font-medium">ปรับค่า $p$: <span class="font-mono text-amber-400" x-text="p.toFixed(1)"></span></label>
+                        <input type="range" x-model.number="p" min="-4" max="4" value="1" step="0.1" class="w-64 align-middle accent-pink-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Components -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">3. องค์ประกอบสำคัญของพาราโบลา (§118-120)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <ul>
+                        <li><b>Latus Rectum (Focal Width):</b> คือเส้นคอร์ดที่ลากผ่านจุดโฟกัสและตั้งฉากกับแกนของพาราโบลา สำหรับสมการ $y^2=4px$ ความยาวของ Latus Rectum จะมีค่าเท่ากับ $|4p|$</li>
+                        <li><b>จุดยอด (Vertex):</b> คือจุดที่พาราโบลาตัดกับแกนสมมาตรของมัน ในสมการรูปแบบมาตรฐาน จุดยอดจะอยู่ที่จุดกำเนิด $(0,0)$</li>
+                        <li><b>แกนสมมาตร (Axis of Symmetry):</b> คือเส้นตรงที่แบ่งครึ่งพาราโบลา สำหรับ $y^2=4px$ แกนสมมาตรคือแกน $x$ และสำหรับ $x^2=4py$ แกนสมมาตรคือแกน $y$</li>
+                    </ul>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="componentLab" x-init="init('comp-explorer')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Component Explorer</h4>
+                    <div id="comp-explorer" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="mt-4 text-center space-x-4">
+                        <label><input type="checkbox" x-model="showFocus"> Focus</label>
+                        <label><input type="checkbox" x-model="showVertex"> Vertex</label>
+                        <label><input type="checkbox" x-model="showLatus"> Latus Rectum</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Translation -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">4. พาราโบลาที่จุดยอดอยู่ที่ (h, k) (§121-123)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>เมื่อจุดยอดของพาราโบลาถูกเลื่อน (translate) จากจุดกำเนิด $(0,0)$ ไปยังจุด $(h, k)$ และแกนสมมาตรยังคงขนานกับแกนพิกัดเดิม สมการของพาราโบลาจะเปลี่ยนไปดังนี้:</p>
+                    <p>1. <b>แกนสมมาตรขนานกับแกน $x$:</b></p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">$$ (y-k)^2 = 4p(x-h) $$</div>
+                    <p>2. <b>แกนสมมาตรขนานกับแกน $y$:</b></p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">$$ (x-h)^2 = 4p(y-k) $$</div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="translationLab" x-init="init('trans-lab')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Translation Lab</h4>
+                    <div id="trans-lab" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="text-center mt-2 font-mono text-lg" x-html="equation"></div>
+                </div>
+            </div>
+
+            <!-- Section 5: Application -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">5. การประยุกต์ใช้: วิถีกระสุน (Path of a Projectile) (§132)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>หนึ่งในการประยุกต์ใช้พาราโบลาที่สำคัญที่สุดในทางฟิสิกส์คือการอธิบายวิถีการเคลื่อนที่ของวัตถุที่ถูกยิงออกไปในอากาศ (โดยไม่คิดแรงต้านอากาศ) หากวัตถุถูกยิงจากจุดกำเนิดด้วยความเร็วต้น $v$ และทำมุม $\alpha$ กับแนวระดับ เส้นทางการเคลื่อนที่ของวัตถุจะเป็นรูปพาราโบลาซึ่งสามารถอธิบายได้ด้วยสมการ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg" style="overflow-x: auto;">
+                        $$ y = x \tan{\alpha} - \left( \frac{g}{2v^2 \cos^2{\alpha}} \right) x^2 $$
+                    </div>
+                    <p>โดยที่ $g$ คือค่าความเร่งเนื่องจากแรงโน้มถ่วงของโลก (ประมาณ $9.8 \, \text{m/s}^2$)</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="ballisticsLab" x-init="init('ballistics-sim')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Ballistics Simulator</h4>
+                    <div id="ballistics-sim" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <label>มุมยิง $\alpha$: <span class="font-mono text-amber-400" x-text="angle"></span>°</label>
+                            <input type="range" x-model.number="angle" min="5" max="85" step="1" class="w-full accent-pink-500">
+                        </div>
+                        <div class="text-center">
+                            <label>ความเร็วต้น $v$: <span class="font-mono text-amber-400" x-text="velocity"></span> m/s</label>
+                            <input type="range" x-model.number="velocity" min="5" max="50" step="1" class="w-full accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Exercise -->
+            <div x-data="reviewExercise" x-init="generateNewQuestion()" class="bg-slate-800/50 p-6 rounded-2xl border border-dashed border-white/20 text-center">
+                <h3 class="text-2xl font-bold text-slate-100">แบบฝึกหัดทบทวน (Review Exercise)</h3>
+                <p class="my-4 text-lg" x-html="question"></p>
+                <div x-show="showAnswer" x-transition class="my-4 p-3 bg-black/20 border border-dashed border-slate-700 rounded" x-text="answer"></div>
+                <div class="space-x-4">
+                    <button @click="showAnswer = !showAnswer" class="px-4 py-2 bg-amber-500/20 text-amber-300 rounded-md hover:bg-amber-500/30 transition" x-text="showAnswer ? 'ซ่อนคำตอบ' : 'แสดงคำตอบ'"></button>
+                    <button @click="generateNewQuestion()" class="px-4 py-2 bg-slate-700/50 text-slate-300 rounded-md hover:bg-slate-600/50 transition">สุ่มโจทย์ใหม่</button>
+                </div>
+            </div>
+
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">ดัดแปลงจาก Siceloff, Wentworth, & Smith (1922). Analytic Geometry. Chapter VII.</p>
+            </footer>
+
+        </main>
+    </div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    const boardOptions = { axis: true, grid: true, showCopyright: false, showNavigation: false,
+        defaultAxes: {
+            x: { ticks: { label: { color: '#94a3b8' } }, color: '#64748b' },
+            y: { ticks: { label: { color: '#94a3b8' } }, color: '#64748b' }
+        },
+        grid: { strokeColor: 'rgba(255,255,255,0.1)' }
+    };
+
+    Alpine.data('pageData', () => ({
+        init() { this.$nextTick(() => MathJax.typeset()); }
+    }));
+
+    Alpine.data('definitionLab', () => ({
+        info: '',
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-5, 5, 5, -5] });
+            const p = 2;
+            const f = board.create('point', [p, 0], { name: 'F', color: '#ef4444', size: 3 });
+            const d = board.create('line', [[-p, 0], [-p, 1]], { name: 'l', color: '#3b82f6', strokeWidth: 2 });
+            const parabola = board.create('functiongraph', [y => (y*y)/(4*p), -5, 5], { strokeColor: '#ec4899' });
+            const glider = board.create('glider', [2, 2*Math.sqrt(2*p), parabola], { name: 'P', color: '#f97316' });
+            const q = board.create('point', [() => -p, () => glider.Y()], { name: 'Q', face: 'x', size: 2, color: '#3b82f6' });
+            board.create('segment', [f, glider], { dash: 2, color: 'gray' });
+            board.create('segment', [q, glider], { dash: 2, color: 'gray' });
+            board.on('update', () => {
+                const distFP = glider.Dist(f).toFixed(2);
+                const distQP = glider.Dist(q).toFixed(2);
+                this.info = `FP = <span class="text-red-400">${distFP}</span> | QP = <span class="text-blue-400">${distQP}</span>`;
+            });
+        }
+    }));
+
+    Alpine.data('equationBuilderLab', () => ({
+        p: 1.0,
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-8, 8, 8, -8] });
+            board.create('point', [() => this.p, 0], { name: 'F', color: '#ef4444' });
+            board.create('line', [() => [-this.p, 0], () => [-this.p, 1]], { name: 'l', color: '#3b82f6' });
+            board.create('functiongraph', [y => (y*y)/(4*this.p), () => -2*Math.sqrt(Math.abs(8*this.p)), () => 2*Math.sqrt(Math.abs(8*this.p))], { strokeColor: '#ec4899' });
+        }
+    }));
+
+    Alpine.data('componentLab', () => ({
+        showFocus: true, showVertex: true, showLatus: false,
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-8, 8, 8, -8] });
+            const p = 2;
+            board.create('functiongraph', [y => y*y/(4*p), -8, 8], { strokeColor: '#ec4899' });
+            const focus = board.create('point', [p, 0], { name: 'Focus (2,0)', color: '#ef4444', visible: () => this.showFocus });
+            const vertex = board.create('point', [0, 0], { name: 'Vertex (0,0)', color: '#22c55e', visible: () => this.showVertex });
+            const latusP1 = board.create('point', [p, 2*p], { visible: false });
+            const latusP2 = board.create('point', [p, -2*p], { visible: false });
+            board.create('segment', [latusP1, latusP2], { name: 'Latus Rectum', color: '#eab308', strokeWidth: 3, visible: () => this.showLatus });
+        }
+    }));
+
+    Alpine.data('translationLab', () => ({
+        equation: '',
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-10, 10, 10, -10] });
+            const p = 1.5;
+            const vertex = board.create('point', [2, 1], { name: 'V(h,k)', color: '#22c55e', size: 4 });
+            board.create('functiongraph', [y => (Math.pow(y - vertex.Y(), 2) / (4 * p)) + vertex.X(), () => vertex.Y() - 10, () => vertex.Y() + 10], { strokeColor: '#ec4899' });
+            const updateEq = () => {
+                const h = vertex.X().toFixed(1);
+                const k = vertex.Y().toFixed(1);
+                const pVal = (4*p).toFixed(1);
+                this.equation = `$(y - ${k})^2 = ${pVal}(x - ${h})$`;
+                this.$nextTick(() => MathJax.typesetPromise());
+            };
+            vertex.on('drag', updateEq);
+            updateEq();
+        }
+    }));
+
+    Alpine.data('ballisticsLab', () => ({
+        angle: 45, velocity: 25,
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-5, 100, 50, -5] });
+            const g = 9.8;
+            let projectilePath;
+            this.$watch('angle', () => board.update());
+            this.$watch('velocity', () => board.update());
+            board.create('functiongraph', [
+                x => {
+                    const v = this.velocity;
+                    const alpha = this.angle * Math.PI / 180;
+                    const tanA = Math.tan(alpha);
+                    const cosA = Math.cos(alpha);
+                    if (cosA === 0) return NaN;
+                    const factor = g / (2 * v * v * cosA * cosA);
+                    return x * tanA - factor * x * x;
+                },
+                0,
+                () => (this.velocity**2 * Math.sin(2 * this.angle * Math.PI / 180)) / g
+            ], { strokeColor: '#ec4899' });
+        }
+    }));
+
+    Alpine.data('reviewExercise', () => ({
+        question: '', answer: '', showAnswer: false,
+        exercises: [
+            { q: '$y^2 = 12x$', a: 'จุดโฟกัส (Focus) คือ $(3,0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=-3$' },
+            { q: '$y^2 = -8x$', a: 'จุดโฟกัส (Focus) คือ $(-2,0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=2$' },
+            { q: '$x^2 = 16y$', a: 'จุดโฟกัส (Focus) คือ $(0,4)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $y=-4$' },
+            { q: '$x^2 = -4y$', a: 'จุดโฟกัส (Focus) คือ $(0,-1)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $y=1$' },
+            { q: '$y^2 = x$', a: 'จุดโฟกัส (Focus) คือ $(1/4, 0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=-1/4$' }
+        ],
+        generateNewQuestion() {
+            const ex = this.exercises[Math.floor(Math.random() * this.exercises.length)];
+            this.question = `จงหาจุดโฟกัสและเส้นไดเรกตริกซ์ของพาราโบลาที่มีสมการเป็น: ${ex.q}`;
+            this.answer = ex.a;
+            this.showAnswer = false;
+            this.$nextTick(() => MathJax.typesetPromise());
+        }
+    }));
+});
+</script>
+
+</body>
+</html>
+        </footer>
+
+    </div>
+
+<script>
+
+// --- Toggle View ---
+function toggleView(sectionId, view) {
+    const section = document.getElementById(sectionId);
+    const theoryView = section.querySelector('.view-theory');
+    const labView = section.querySelector('.view-lab');
+    const theoryBtn = section.querySelector('button[onclick*="theory"]');
+    const labBtn = section.querySelector('button[onclick*="lab"]');
+
+    if (view === 'theory') {
+        theoryView.classList.remove('hidden');
+        labView.classList.add('hidden');
+        theoryBtn.classList.add('active');
+        labBtn.classList.remove('active');
+    } else {
+        theoryView.classList.add('hidden');
+        labView.classList.remove('hidden');
+        theoryBtn.classList.remove('active');
+        labBtn.classList.add('active');
+    }
+}
+
+// --- Interactive Labs ---
+
+// 1. Definition Visualizer
+const board1 = JXG.JSXGraph.initBoard('def-visualizer', {
+    boundingbox: [-5, 5, 5, -5],
+    axis: true,
+    grid: true,
+    showCopyright: false,
+    showNavigation: false
+});
+const p1 = 2;
+const f1 = board1.create('point', [p1, 0], { name: 'F', color: '#c0392b', size: 3 });
+const d1 = board1.create('line', [[-p1, 0], [-p1, 1]], { name: 'l', color: '#2980b9', strokeWidth: 2 });
+const parabola1 = board1.create('functiongraph', [function(y) { return (y*y)/(4*p1); }, -5, 5], { strokeColor: '#8c5a3c' });
+const glider1 = board1.create('glider', [2, 2*Math.sqrt(2*p1), parabola1], { name: 'P' });
+const q1 = board1.create('point', [function() { return -p1; }, function() { return glider1.Y(); }], { name: 'Q', face: 'x', size: 2, color: '#2980b9' });
+const segFP = board1.create('segment', [f1, glider1], { dash: 2, color: 'gray' });
+const segQP = board1.create('segment', [q1, glider1], { dash: 2, color: 'gray' });
+const info1 = document.getElementById('def-info');
+board1.on('update', function() {
+    const distFP = glider1.Dist(f1).toFixed(2);
+    const distQP = glider1.Dist(q1).toFixed(2);
+    info1.innerHTML = `FP = <span class="text-red-600">${distFP}</span> | QP = <span class="text-blue-600">${distQP}</span>`;
+});
+
+// 2. Equation Builder
+const board2 = JXG.JSXGraph.initBoard('eq-builder', {
+    boundingbox: [-8, 8, 8, -8],
+    axis: true,
+    grid: true,
+    showCopyright: false,
+    showNavigation: false
+});
+const pSlider = document.getElementById('p-slider');
+const pValue = document.getElementById('p-value');
+let p2 = () => parseFloat(pSlider.value);
+const f2 = board2.create('point', [() => p2(), 0], { name: 'F', color: '#c0392b' });
+const d2 = board2.create('line', [() => [-p2(), 0], () => [-p2(), 1]], { name: 'l', color: '#2980b9' });
+const parabola2 = board2.create('functiongraph', [function(y) { return (y*y)/(4*p2()); }, 
+    () => -2*Math.sqrt(Math.abs(8*p2())), 
+    () => 2*Math.sqrt(Math.abs(8*p2()))
+], { strokeColor: '#8c5a3c' });
+pSlider.addEventListener('input', () => {
+    pValue.textContent = p2().toFixed(1);
+    board2.update();
+});
+
+// 3. Component Explorer
+const board3 = JXG.JSXGraph.initBoard('comp-explorer', {
+    boundingbox: [-8, 8, 8, -8],
+    axis: true,
+    grid: true,
+    showCopyright: false,
+    showNavigation: false
+});
+const p3 = 2;
+const parabola3 = board3.create('functiongraph', [y => y*y/(4*p3), -8, 8], { strokeColor: '#8c5a3c' });
+const focus3 = board3.create('point', [p3, 0], { name: 'Focus (2,0)', color: '#c0392b' });
+const vertex3 = board3.create('point', [0, 0], { name: 'Vertex (0,0)', color: '#27ae60' });
+const latusP1 = board3.create('point', [p3, 2*p3], { visible: false });
+const latusP2 = board3.create('point', [p3, -2*p3], { visible: false });
+const latusRectum3 = board3.create('segment', [latusP1, latusP2], { name: 'Latus Rectum', color: '#e67e22', strokeWidth: 3, visible: false });
+
+document.getElementById('toggle-focus').addEventListener('change', (e) => { focus3.setAttribute({ visible: e.target.checked }); });
+document.getElementById('toggle-vertex').addEventListener('change', (e) => { vertex3.setAttribute({ visible: e.target.checked }); });
+document.getElementById('toggle-latus').addEventListener('change', (e) => { latusRectum3.setAttribute({ visible: e.target.checked }); });
+
+// 4. Translation Lab
+const board4 = JXG.JSXGraph.initBoard('trans-lab', {
+    boundingbox: [-10, 10, 10, -10],
+    axis: true,
+    grid: true,
+    showCopyright: false,
+    showNavigation: false
+});
+const p4 = 1.5;
+const vertex4 = board4.create('point', [2, 1], { name: 'V(h,k)', color: '#27ae60', size: 4 });
+const parabola4 = board4.create('functiongraph', [
+    y => (Math.pow(y - vertex4.Y(), 2) / (4 * p4)) + vertex4.X(),
+    () => vertex4.Y() - 10,
+    () => vertex4.Y() + 10
+], { strokeColor: '#8c5a3c' });
+const eqText = document.getElementById('trans-eq');
+function updateEq() {
+    const h = vertex4.X().toFixed(1);
+    const k = vertex4.Y().toFixed(1);
+    const p = (4*p4).toFixed(1);
+    eqText.innerHTML = `$(y - ${k})^2 = ${p}(x - ${h})$`;
+    MathJax.typesetPromise([eqText]);
+}
+vertex4.on('drag', updateEq);
+updateEq();
+
+// 5. Ballistics Simulator
+const board5 = JXG.JSXGraph.initBoard('ballistics-sim', {
+    boundingbox: [-5, 100, 50, -5],
+    axis: true,
+    grid: true,
+    showCopyright: false,
+    showNavigation: false
+});
+const angleSlider = document.getElementById('angle-slider');
+const velSlider = document.getElementById('vel-slider');
+const angleValue = document.getElementById('angle-value');
+const velValue = document.getElementById('vel-value');
+const g = 9.8;
+let projectilePath;
+
+function updateProjectile() {
+    const v = parseFloat(velSlider.value);
+    const alpha = parseFloat(angleSlider.value) * Math.PI / 180;
+    angleValue.textContent = angleSlider.value;
+    velValue.textContent = velSlider.value;
+
+    const tanA = Math.tan(alpha);
+    const cosA = Math.cos(alpha);
+    const factor = g / (2 * v * v * cosA * cosA);
+
+    const range = (v*v * Math.sin(2*alpha)) / g;
+
+    if (projectilePath) {
+        board5.removeObject(projectilePath);
+    }
+    projectilePath = board5.create('functiongraph', [
+        x => x * tanA - factor * x * x,
+        0,
+        range
+    ], { strokeColor: '#8c5a3c' });
+    board5.update();
+}
+angleSlider.addEventListener('input', updateProjectile);
+velSlider.addEventListener('input', updateProjectile);
+updateProjectile();
+
+// --- Review Exercise ---
+const exercises = [
+    { q: '$y^2 = 12x$', a: 'จุดโฟกัส (Focus) คือ $(3,0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=-3$' },
+    { q: '$y^2 = -8x$', a: 'จุดโฟกัส (Focus) คือ $(-2,0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=2$' },
+    { q: '$x^2 = 16y$', a: 'จุดโฟกัส (Focus) คือ $(0,4)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $y=-4$' },
+    { q: '$x^2 = -4y$', a: 'จุดโฟกัส (Focus) คือ $(0,-1)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $y=1$' },
+    { q: '$y^2 = x$', a: 'จุดโฟกัส (Focus) คือ $(1/4, 0)$ และเส้นไดเรกตริกซ์ (Directrix) คือ $x=-1/4$' }
+];
+
+const qElem = document.getElementById('exercise-question');
+const aElem = document.getElementById('exercise-answer');
+const showBtn = document.getElementById('show-answer-btn');
+const newBtn = document.getElementById('new-question-btn');
+
+let currentExercise = {};
+
+function generateNewQuestion() {
+    currentExercise = exercises[Math.floor(Math.random() * exercises.length)];
+    qElem.innerHTML = `จงหาจุดโฟกัสและเส้นไดเรกตริกซ์ของพาราโบลาที่มีสมการเป็น: ${currentExercise.q}`;
+    aElem.innerHTML = currentExercise.a;
+    aElem.classList.add('hidden');
+    showBtn.textContent = 'แสดงคำตอบ';
+    MathJax.typesetPromise([qElem, aElem]);
+}
+
+showBtn.addEventListener('click', () => {
+    aElem.classList.toggle('hidden');
+    if (aElem.classList.contains('hidden')) {
+        showBtn.textContent = 'แสดงคำตอบ';
+    } else {
+        showBtn.textContent = 'ซ่อนคำตอบ';
+    }
+});
+
+newBtn.addEventListener('click', generateNewQuestion);
+
+// Initial load
+window.onload = () => {
+    generateNewQuestion();
+};
+
+</script>
+
+</body>
+</html>

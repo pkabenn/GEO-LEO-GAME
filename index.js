@@ -1,4 +1,5 @@
 import { topics } from './stages-data.js';
+
 // Base key for the game state. The helper functions in script.js will handle user-specific keys.
 const STORAGE_KEY = 'geometryLeoGameState';
 const defaultLearningState = {
@@ -74,32 +75,59 @@ function continueLearning(event) {
  * resolves the race condition where data was loaded before the user was known.
  */
 window.addEventListener('auth-ready', (event) => {
-    console.log('Auth is ready. Loading user learning state for index.js.');
+    const { user } = event.detail; // Get user from event detail. It's null for guests.
+    console.log('Auth is ready. Loading learning state for index.js.');
 
-    let state = loadLearningState();
-    state = updateDailyStreak(state);
+    try {
+        let state = loadLearningState();
+        // Only update daily streak for logged-in users. Guests will always show 0 days.
+        if (user) {
+            state = updateDailyStreak(state);
+        }
 
-    // --- Calculate and update overall progress ---
-    const completedStages = window.loadJsonStorage('completedStages', []);
-    const completedCount = completedStages.length;
-    const allStages = topics.flatMap(topic => topic.stages);
-    const totalStages = allStages.length;
+        // --- Calculate and update overall progress ---
+        const completedStages = window.loadJsonStorage('completedStages', []);
+        const completedCount = completedStages.length;
+        // Safely get all stages, handling topics that might not have a 'stages' array.
+        const allStages = topics.flatMap(topic => topic.stages || []);
+        const totalStages = allStages.length;
 
-    state.progress = totalStages > 0 ? Math.round((completedCount / totalStages) * 100) : 0;
-    state.stageName = "ความคืบหน้าโดยรวม"; // Update label to reflect overall progress
+        state.progress = totalStages > 0 ? Math.round((completedCount / totalStages) * 100) : 0;
+        state.stageName = "ความคืบหน้าโดยรวม"; // Update label to reflect overall progress
 
-    // --- Dynamically set the next lesson ---
-    if (completedCount < totalStages) {
-        state.nextLesson = allStages[completedCount].title;
-    } else {
-        state.nextLesson = "คุณผ่านทุกด่านแล้ว!";
-    }
+        // --- Dynamically set the next lesson ---
+        if (completedCount < totalStages) {
+            state.nextLesson = allStages[completedCount].title;
+        } else {
+            state.nextLesson = "คุณผ่านทุกด่านแล้ว!";
+        }
 
-    window.saveJsonStorage(STORAGE_KEY, state); // Save back the updated info
-    renderLearningState(state);
+        window.saveJsonStorage(STORAGE_KEY, state); // Save back the updated info
+        renderLearningState(state);
 
-    const startButton = document.querySelector('.start-button');
-    if (startButton) {
-        startButton.addEventListener('click', continueLearning);
+        // --- Update the link to the new interactive lab ---
+        const skillHintEl = document.getElementById('skillHint');
+        if (skillHintEl) {
+            const reviewButton = skillHintEl.closest('.status-item');
+            if (reviewButton) {
+                const reviewTitleEl = reviewButton.querySelector('strong');
+                if (reviewTitleEl) {
+                    reviewTitleEl.textContent = "ห้องทดลองเรขาคณิต";
+                }
+                skillHintEl.textContent = "สำรวจแนวคิดผ่านเครื่องมืออินเทอร์แอคทีฟ";
+                reviewButton.href = 'review.html';
+            }
+        }
+
+        const startButton = document.querySelector('.start-button');
+        if (startButton) {
+            startButton.addEventListener('click', continueLearning);
+        }
+    } catch (error) {
+        console.error("Error initializing index page:", error);
+        // You might want to display an error message to the user here
+    } finally {
+        // Remove loading state to show content
+        document.body.classList.remove('is-loading');
     }
 });

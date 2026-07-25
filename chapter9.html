@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 9: ไฮเพอร์โบลา | Geometry Leo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script type="text/javascript" charset="UTF-8" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.6.1/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.6.1/distrib/jsxgraph.css" />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'EB Garamond', serif; }
+        .jxgbox { background-color: rgba(0,0,0,0.2); border-radius: 0.75rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 9: ไฮเพอร์โบลา</h1>
+                    <p class="text-slate-400 text-sm">The Hyperbola</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()" x-init="init()">
+
+            <!-- Section 1: Definition and Standard Equation -->
+            <div class="bg-slate-800/50 p-6 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <h3 class="text-2xl font-bold text-slate-100">1. นิยามและสมการมาตรฐาน (§164-165)</h3>
+                <div class="mt-4 space-y-4">
+                    <p><b>ไฮเพอร์โบลา (Hyperbola)</b> คือทางเดินของจุดที่อัตราส่วนของระยะห่างจากจุดโฟกัส (Focus) และระยะห่างจากเส้นไดเรกตริกซ์ (Directrix) มีค่าคงที่ซึ่งมากกว่า 1 ค่าคงที่นี้คือ <b>ค่าความเยื้องศูนย์กลาง (Eccentricity, e)</b> โดยที่ $e > 1$</p>
+                    <p>การพิสูจน์สมการจากเงื่อนไข $FP = e \cdot RP$ จะนำไปสู่สมการมาตรฐานของไฮเพอร์โบลา:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        $$ \frac{x^2}{a^2} - \frac{y^2}{b^2} = 1 $$
+                    </div>
+                    <p>โดยมีความสัมพันธ์ว่า $b^2 = a^2(e^2-1)$ และจุดโฟกัสอยู่ที่ $(\pm ae, 0)$</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Asymptotes -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">2. เส้นกำกับ (Asymptotes) (§172-173)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><b>เส้นกำกับ (Asymptotes)</b> คือเส้นตรงที่กราฟของไฮเพอร์โบลาจะเข้าใกล้มากขึ้นเรื่อยๆ แต่ไม่มีวันตัด เมื่อจุดบนกราฟเคลื่อนที่ออกไปไกลถึงระยะอนันต์</p>
+                    <p>สำหรับไฮเพอร์โบลา $\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$, สมการของเส้นกำกับคือ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">$$ y = \pm \frac{b}{a}x $$</div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="asymptoteLab" x-init="init('asymptote-board')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Asymptote Aligner</h4>
+                    <div id="asymptote-board" class="jxgbox mx-auto" style="width:500px; height:400px;"></div>
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <label>ค่า a: <span class="font-mono text-amber-400" x-text="a.toFixed(1)"></span></label>
+                            <input type="range" x-model.number="a" min="1" max="8" step="0.1" class="w-full accent-pink-500">
+                        </div>
+                        <div class="text-center">
+                            <label>ค่า b: <span class="font-mono text-amber-400" x-text="b.toFixed(1)"></span></label>
+                            <input type="range" x-model.number="b" min="1" max="8" step="0.1" class="w-full accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Focal Properties -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">3. คุณสมบัติทางโฟกัส (§177)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><b>ทฤษฎีบทระยะโฟกัส (§177):</b> ผลต่างของระยะทางจากจุด $P$ ใดๆ บนไฮเพอร์โบลาไปยังจุดโฟกัสทั้งสอง ($F$ และ $F'$) มีค่าคงที่และเท่ากับความยาวแกนตามขวาง ($2a$)</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">$$ |F'P - FP| = 2a $$</div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="focusDiffLab" x-init="init('focus-diff-board')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Focus Difference Lab</h4>
+                    <div id="focus-diff-board" class="jxgbox mx-auto" style="width:500px; height:350px;"></div>
+                    <div class="text-center mt-2 font-mono" x-html="info"></div>
+                </div>
+            </div>
+
+            <!-- Section 4: Rectangular Hyperbola -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">4. ไฮเพอร์โบลามุมฉากและการประยุกต์ใช้ (§176, 199)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">แล็บเชิงโต้ตอบ</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><b>ไฮเพอร์โบลามุมฉาก (Rectangular Hyperbola)</b> คือไฮเพอร์โบลาที่เส้นกำกับทั้งสองตั้งฉากกัน ซึ่งจะเกิดขึ้นเมื่อ $a=b$. สมการคือ $x^2 - y^2 = a^2$.</p>
+                    <p>หากเราหมุนแกนพิกัดให้เส้นกำกับกลายเป็นแกนพิกัดใหม่ สมการจะอยู่ในรูปที่ง่ายลงคือ $xy=c$. สมการรูปแบบนี้มีความสำคัญในการอธิบายปรากฏการณ์ทางฟิสิกส์ เช่น <b>กฎของบอยล์ (Boyle's Law)</b> ที่กล่าวว่าผลคูณของความดัน (P) และปริมาตร (V) ของก๊าซมีค่าคงที่เมื่ออุณหภูมิคงที่ ($PV=k$)</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6" x-data="boyleLab" x-init="init('boyle-board')">
+                    <h4 class="text-center font-bold text-slate-100 mb-2">Boyle's Law Demo</h4>
+                    <div id="boyle-board" class="jxgbox mx-auto" style="width:500px; height:350px;"></div>
+                    <div class="mt-4 text-center">
+                        <label class="font-medium">ค่าคงที่ $k$ (อุณหภูมิ): <span class="font-mono text-amber-400" x-text="k"></span></label>
+                        <input type="range" x-model.number="k" min="5" max="100" step="1" class="w-64 align-middle accent-pink-500">
+                    </div>
+                </div>
+            </div>
+
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">ดัดแปลงจาก Siceloff, Wentworth, & Smith (1922). Analytic Geometry. Chapter IX.</p>
+            </footer>
+
+        </main>
+    </div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+    const boardOptions = { axis: true, grid: true, showCopyright: false, showNavigation: false,
+        defaultAxes: {
+            x: { ticks: { label: { color: '#94a3b8' } }, color: '#64748b' },
+            y: { ticks: { label: { color: '#94a3b8' } }, color: '#64748b' }
+        },
+        grid: { strokeColor: 'rgba(255,255,255,0.1)' }
+    };
+
+    Alpine.data('pageData', () => ({
+        init() { this.$nextTick(() => MathJax.typeset()); }
+    }));
+
+    Alpine.data('asymptoteLab', () => ({
+        a: 3.0, b: 2.0,
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-10, 10, 10, -10] });
+            this.$watch('a', () => board.update());
+            this.$watch('b', () => board.update());
+            board.create('hyperbola', [() => this.a, () => this.b], { strokeColor: '#ec4899' });
+            board.create('line', [[0, 0], [() => this.a, () => this.b]], { strokeColor: '#f97316', dash: 2 });
+            board.create('line', [[0, 0], [() => this.a, () => -this.b]], { strokeColor: '#f97316', dash: 2 });
+        }
+    }));
+
+    Alpine.data('focusDiffLab', () => ({
+        info: '',
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-10, 10, 10, -10] });
+            const a = 3, b = 4;
+            const c = Math.sqrt(a**2 + b**2);
+            const F1 = board.create('point', [c, 0], { name: 'F', color: '#ef4444', size: 3 });
+            const F2 = board.create('point', [-c, 0], { name: "F'", color: '#ef4444', size: 3 });
+            const hyperbola = board.create('hyperbola', [a, b], { strokeColor: '#ec4899' });
+            const P = board.create('glider', [a, 0, hyperbola], { name: 'P', color: '#f97316' });
+            board.create('segment', [F1, P], { dash: 2, color: 'gray' });
+            board.create('segment', [F2, P], { dash: 2, color: 'gray' });
+            board.on('update', () => {
+                const dist1 = P.Dist(F1);
+                const dist2 = P.Dist(F2);
+                const diff = Math.abs(dist1 - dist2);
+                this.info = `|F'P - FP| = |<span class="text-red-400">${dist2.toFixed(2)} - ${dist1.toFixed(2)}</span>| = <span class="font-bold text-amber-400">${diff.toFixed(2)}</span> (2a = ${2*a})`;
+            });
+        }
+    }));
+
+    Alpine.data('boyleLab', () => ({
+        k: 20,
+        init(boardId) {
+            const board = JXG.JSXGraph.initBoard(boardId, { ...boardOptions, boundingbox: [-2, 20, 20, -2] });
+            board.defaultAxes.x.setAttribute({name: 'Volume (V)'});
+            board.defaultAxes.y.setAttribute({name: 'Pressure (P)'});
+            this.$watch('k', () => board.update());
+            board.create('functiongraph', [x => this.k / x, 0.1, 20], { strokeColor: '#ec4899' });
+            const p = board.create('glider', [5, () => this.k/5, board.curves[0]], { name: '', color: '#f97316' });
+            board.create('text', [() => p.X()+0.5, () => p.Y()+0.5, () => `(V=${p.X().toFixed(1)}, P=${p.Y().toFixed(1)})`], { cssClass: 'text-slate-300', fontSize: 12 });
+        }
+    }));
+});
+</script>
+
+</body>
+</html>
+        </footer>
+
+    </div>
+
+<script>
+function toggleView(sectionId, view) {
+    const section = document.getElementById(sectionId);
+    section.querySelector('.view-theory').classList.toggle('hidden', view !== 'theory');
+    section.querySelector('.view-lab').classList.toggle('hidden', view === 'theory');
+    section.querySelector('button[onclick*="theory"]').classList.toggle('active', view === 'theory');
+    section.querySelector('button[onclick*="lab"]').classList.toggle('active', view !== 'theory');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const boardOptions = { boundingbox: [-10, 10, 10, -10], axis: true, grid: true, showCopyright: false, showNavigation: false };
+
+    // --- Lab 1: Asymptote Aligner ---
+    const asymptoteBoard = JXG.JSXGraph.initBoard('asymptote-board', boardOptions);
+    const aSlider = document.getElementById('a-slider');
+    const bSlider = document.getElementById('b-slider');
+    const aValue = document.getElementById('a-value');
+    const bValue = document.getElementById('b-value');
+    let a1 = () => parseFloat(aSlider.value);
+    let b1 = () => parseFloat(bSlider.value);
+
+    const hyperbola1 = asymptoteBoard.create('hyperbola', [() => a1(), () => b1()], { strokeColor: '#8c5a3c' });
+    const asymptote1 = asymptoteBoard.create('line', [0, 0, () => a1(), () => b1()], { strokeColor: '#a88264', dash: 2 });
+    const asymptote2 = asymptoteBoard.create('line', [0, 0, () => a1(), () => -b1()], { strokeColor: '#a88264', dash: 2 });
+
+    aSlider.addEventListener('input', () => { aValue.textContent = a1().toFixed(1); asymptoteBoard.update(); });
+    bSlider.addEventListener('input', () => { bValue.textContent = b1().toFixed(1); asymptoteBoard.update(); });
+
+    // --- Lab 2: Focus Difference Lab ---
+    const focusDiffBoard = JXG.JSXGraph.initBoard('focus-diff-board', boardOptions);
+    const a2 = 3, b2 = 4;
+    const c2 = Math.sqrt(a2**2 + b2**2);
+    const F1 = focusDiffBoard.create('point', [c2, 0], { name: 'F', color: '#c0392b', size: 3 });
+    const F2 = focusDiffBoard.create('point', [-c2, 0], { name: "F'", color: '#c0392b', size: 3 });
+    const hyperbola2 = focusDiffBoard.create('hyperbola', [a2, b2], { strokeColor: '#8c5a3c' });
+    const P2 = focusDiffBoard.create('glider', [a2, 0, hyperbola2], { name: 'P' });
+    const segFP = focusDiffBoard.create('segment', [F1, P2], { dash: 2, color: 'gray' });
+    const segFP2 = focusDiffBoard.create('segment', [F2, P2], { dash: 2, color: 'gray' });
+    const info2 = document.getElementById('focus-diff-info');
+    focusDiffBoard.on('update', function() {
+        const dist1 = P2.Dist(F1);
+        const dist2 = P2.Dist(F2);
+        const diff = Math.abs(dist1 - dist2);
+        info2.innerHTML = `|F'P - FP| = |<span class="text-red-600">${dist2.toFixed(2)} - ${dist1.toFixed(2)}</span>| = <span class="font-bold">${diff.toFixed(2)}</span> (2a = ${2*a2})`;
+    });
+
+    // --- Lab 3: Boyle's Law Demo ---
+    const boyleBoard = JXG.JSXGraph.initBoard('boyle-board', { boundingbox: [-2, 20, 20, -2], axis: true, grid: true, showCopyright: false, showNavigation: false });
+    boyleBoard.defaultAxes.x.setAttribute({name: 'Volume (V)'});
+    boyleBoard.defaultAxes.y.setAttribute({name: 'Pressure (P)'});
+    const kSlider = document.getElementById('k-slider');
+    const kValue = document.getElementById('k-value');
+    let k3 = () => parseFloat(kSlider.value);
+    const boyleCurve = boyleBoard.create('functiongraph', [x => k3() / x, 0.1, 20], { strokeColor: '#8c5a3c' });
+    const P3 = boyleBoard.create('glider', [5, () => k3()/5, boyleCurve], { name: '' });
+    const pText = boyleBoard.create('text', [() => P3.X()+0.5, () => P3.Y()+0.5, () => `(V=${P3.X().toFixed(1)}, P=${P3.Y().toFixed(1)})`], {cssClass: 'ui-font', fontSize: 12});
+    kSlider.addEventListener('input', () => { kValue.textContent = k3().toFixed(0); boyleBoard.update(); });
+});
+</script>
+
+</body>
+</html>
