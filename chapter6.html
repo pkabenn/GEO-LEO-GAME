@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 6: การแปลงพิกัด | Geometry Leo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'EB Garamond', serif; }
+        svg { touch-action: none; }
+        .katex { font-size: 1.1em !important; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 6: การแปลงพิกัด</h1>
+                    <p class="text-slate-400 text-sm">Transformation of Coordinates</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()">
+            
+            <!-- Topic 1: Introduction -->
+            <div x-data="{ tab: 'theory', showExample: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">บทนำและการเปลี่ยนแกน (§104)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">Concept Viewer</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>การแปลงพิกัดคือการเปลี่ยนแกนพิกัดเดิมไปสู่ชุดแกนพิกัดใหม่ เพื่อให้สมการของเส้นโค้งหรือรูปทรงเรขาคณิตอยู่ในรูปแบบที่ง่ายขึ้น ซึ่งช่วยให้การวิเคราะห์คุณสมบัติต่างๆ ของกราฟทำได้สะดวกยิ่งขึ้น</p>
+                    <p>ตัวอย่างเช่น สมการวงกลม \((x-2)^2 + (y-3)^2 = 16\) สามารถทำให้ง่ายลงเป็น \(x'^2 + y'^2 = 16\) โดยการย้ายจุดกำเนิดไปที่จุดศูนย์กลางของวงกลม</p>
+                    <!-- Example Button -->
+                    <button @click="showExample = !showExample" class="w-full text-left bg-black/20 hover:bg-black/30 p-3 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600 flex items-center justify-between">
+                        <span class="font-bold text-teal-400">ตัวอย่างการนำไปใช้</span>
+                        <svg :class="showExample ? 'rotate-180' : ''" class="w-5 h-5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <!-- Collapsible Example -->
+                    <div x-show="showExample" x-transition class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 text-sm">
+                        <p>ลองนึกภาพแผนที่ดาว (Star Chart) ที่มีโลกเป็นจุดศูนย์กลาง การคำนวณตำแหน่งของดาวเคราะห์ดวงอื่นจะซับซ้อน แต่ถ้าเรา 'เลื่อนแกน' ไปให้ดวงอาทิตย์เป็นจุดศูนย์กลาง (Heliocentric model) สมการการโคจรของดาวเคราะห์จะง่ายลงอย่างมาก การแปลงพิกัดก็ใช้หลักการเดียวกันนี้</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner">
+                                <p>สมการเดิม: <span class="text-red-400">\((x-2)^2 + (y-3)^2 = 16\)</span></p>
+                                <p x-show="concept.translated">สมการใหม่: <span class="text-green-400">\(x'^2 + y'^2 = 16\)</span></p>
+                            </div>
+                            <button @click="concept.translated = !concept.translated" class="w-full bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 rounded-lg py-2 font-bold transition" x-text="concept.translated ? 'รีเซ็ตแกน' : 'ย้ายแกน'"></button>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <!-- Original Axes -->
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <text fill="#64748b" font-size="12" x="425" y="215">x</text><text fill="#64748b" font-size="12" x="225" y="15">y</text>
+                                <!-- Translated Axes -->
+                                <g :class="concept.translated ? 'opacity-100' : 'opacity-0'" class="transition-opacity duration-500">
+                                    <line :x1="toCanvas(concept.h) - 200" :y1="toCanvas(concept.k, true)" :x2="toCanvas(concept.h) + 200" :y2="toCanvas(concept.k, true)" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                    <line :x1="toCanvas(concept.h)" :y1="toCanvas(concept.k, true) - 200" :x2="toCanvas(concept.h)" :y2="toCanvas(concept.k, true) + 200" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                    <text fill="#f97316" font-size="12" :x="toCanvas(concept.h) + 205" :y="toCanvas(concept.k, true) - 5">x'</text>
+                                    <text fill="#f97316" font-size="12" :x="toCanvas(concept.h) + 5" :y="toCanvas(concept.k, true) - 205">y'</text>
+                                </g>
+                                <circle :cx="toCanvas(concept.h)" :cy="toCanvas(concept.k, true)" :r="concept.r * 20" fill="rgba(236, 72, 153, 0.2)" stroke="#ec4899" stroke-width="2" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2: Translation of Axes -->
+            <div x-data="{ tab: 'theory', showExample: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การเลื่อนขนานแกน (Translation of Axes) [§105-106]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>การเลื่อนขนานแกนคือการย้ายจุดกำเนิดจาก \((0,0)\) ไปยังจุดใหม่ \((h,k)\) โดยที่ทิศทางของแกนยังคงเดิม. หากจุด P มีพิกัดเดิมคือ \((x,y)\) และพิกัดใหม่คือ \((x',y')\), ความสัมพันธ์ระหว่างพิกัดทั้งสองคือ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ x = x' + h, \quad y = y' + k \]</div>
+                    <p>หรือในทางกลับกัน:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ x' = x - h, \quad y' = y - k \]</div>
+                    <!-- Example Button -->
+                    <button @click="showExample = !showExample" class="w-full text-left bg-black/20 hover:bg-black/30 p-3 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600 flex items-center justify-between">
+                        <span class="font-bold text-teal-400">ตัวอย่างการนำไปใช้</span>
+                        <svg :class="showExample ? 'rotate-180' : ''" class="w-5 h-5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <!-- Collapsible Example -->
+                    <div x-show="showExample" x-transition class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 text-sm">
+                        <p>สมมติว่าคุณกำลังออกแบบแผนผังของสวนสนุก และต้องการวางตำแหน่งของม้าหมุนโดยอ้างอิงจากประตูทางเข้าหลัก (จุดกำเนิดใหม่) แทนที่จะเป็นมุมของที่ดิน (จุดกำเนิดเดิม) การเลื่อนแกนช่วยให้คุณคำนวณพิกัดของเครื่องเล่นต่างๆ ใน 'โซน' ใหม่นี้ได้ง่ายขึ้น</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุดกำเนิดใหม่ O' หรือจุด P เพื่อดูการเปลี่ยนแปลงของพิกัด</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner space-y-3">
+                                <p>พิกัดเดิม P(x,y): <span class="text-amber-400" x-text="`(${translation.p.x.toFixed(1)}, ${translation.p.y.toFixed(1)})`"></span></p>
+                                <p>จุดกำเนิดใหม่ O'(h,k): <span class="text-pink-400" x-text="`(${translation.o.h.toFixed(1)}, ${translation.o.k.toFixed(1)})`"></span></p>
+                                <div class="pt-2 border-t border-slate-700/50">
+                                    <p class="text-green-400">x' = x - h = <span x-text="`${translation.p.x.toFixed(1)} - ${translation.o.h.toFixed(1)} = ${translation.p_new.x.toFixed(1)}`"></span></p>
+                                    <p class="text-green-400">y' = y - k = <span x-text="`${translation.p.y.toFixed(1)} - ${translation.o.k.toFixed(1)} = ${translation.p_new.y.toFixed(1)}`"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="translation-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10 cursor-grab">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Projections -->
+                                <line :x1="toCanvas(translation.p.x)" :y1="toCanvas(translation.p.y, true)" :x2="toCanvas(translation.p.x)" :y2="toCanvas(0, true)" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2,2"/>
+                                <line :x1="toCanvas(translation.p.x)" :y1="toCanvas(translation.p.y, true)" :x2="toCanvas(0)" :y2="toCanvas(translation.p.y, true)" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2,2"/>
+                                <line :x1="toCanvas(translation.p.x)" :y1="toCanvas(translation.p.y, true)" :x2="toCanvas(translation.p.x)" :y2="toCanvas(translation.o.k, true)" stroke="rgba(59, 130, 246, 0.4)" stroke-dasharray="3,3"/>
+                                <line :x1="toCanvas(translation.p.x)" :y1="toCanvas(translation.p.y, true)" :x2="toCanvas(translation.o.h)" :y2="toCanvas(translation.p.y, true)" stroke="rgba(59, 130, 246, 0.4)" stroke-dasharray="3,3"/>
+                                <line :x1="toCanvas(translation.o.h) - 220" :y1="toCanvas(translation.o.k, true)" :x2="toCanvas(translation.o.h) + 220" :y2="toCanvas(translation.o.k, true)" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                <line :x1="toCanvas(translation.o.h)" :y1="toCanvas(translation.o.k, true) - 220" :x2="toCanvas(translation.o.h)" :y2="toCanvas(translation.o.k, true) + 220" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                <circle :cx="toCanvas(translation.o.h)" :cy="toCanvas(translation.o.k, true)" r="7" fill="#f97316" class="cursor-grab" data-point="origin"/>
+                                <circle :cx="toCanvas(translation.p.x)" :cy="toCanvas(translation.p.y, true)" r="7" fill="#ec4899" class="cursor-grab" data-point="p"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 3: Simplification by Translation -->
+            <div x-data="{ tab: 'theory', showExample: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การลดรูปสมการด้วยการเลื่อนแกน (§107-108)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">Step-by-Step Simplifier</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>เราสามารถเลือกค่า \(h\) และ \(k\) ที่เหมาะสมเพื่อกำจัดพจน์กำลังหนึ่ง (first-degree terms) ออกจากสมการกำลังสองได้. สำหรับสมการ \(Ax^2+Cy^2+Dx+Ey+F=0\), เราสามารถหา \((h,k)\) ที่ทำให้สมการใหม่ไม่มีพจน์ \(x'\) และ \(y'\) เหลืออยู่</p>
+                    <!-- Example Button -->
+                    <button @click="showExample = !showExample" class="w-full text-left bg-black/20 hover:bg-black/30 p-3 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600 flex items-center justify-between">
+                        <span class="font-bold text-teal-400">ตัวอย่างการนำไปใช้</span>
+                        <svg :class="showExample ? 'rotate-180' : ''" class="w-5 h-5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <!-- Collapsible Example -->
+                    <div x-show="showExample" x-transition class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 text-sm">
+                        <p>ในทางฟิสิกส์ เมื่อวิเคราะห์การเคลื่อนที่แบบโปรเจกไทล์ สมการการเคลื่อนที่มักมีทั้งพจน์ \(t\) และ \(t^2\). การ 'เลื่อนแกน' เวลาและตำแหน่งไปที่จุดสูงสุดของการเคลื่อนที่ (Vertex) จะช่วยกำจัดพจน์กำลังหนึ่ง ทำให้สมการสมมาตรและวิเคราะห์ได้ง่ายขึ้น</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ใส่สัมประสิทธิ์ของสมการ \(Ax^2+Cy^2+Dx+Ey+F=0\) เพื่อหาจุดกำเนิดใหม่</p>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
+                        <input type="number" x-model.number="simplifier.A" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="A">
+                        <input type="number" x-model.number="simplifier.C" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="C">
+                        <input type="number" x-model.number="simplifier.D" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="D">
+                        <input type="number" x-model.number="simplifier.E" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="E">
+                        <input type="number" x-model.number="simplifier.F" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="F">
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner space-y-2">
+                        <p class="text-slate-400">h = -D / 2A = <span x-text="simplifier.h_calc"></span></p>
+                        <p class="text-slate-400">k = -E / 2C = <span x-text="simplifier.k_calc"></span></p>
+                        <p class="pt-2 border-t border-slate-700/50">จุดกำเนิดใหม่ (h,k): <span class="text-amber-400 font-bold" x-text="simplifier.origin"></span></p>
+                        <p>สมการใหม่: <span class="text-green-400 font-bold" x-text="simplifier.newEq"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 4: Rotation of Axes -->
+            <div x-data="{ tab: 'theory', showExample: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การหมุนแกน (Rotation of Axes) [§109-110]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>การหมุนแกนคือการเปลี่ยนทิศทางของแกนพิกัดไปเป็นมุม \(\theta\) โดยที่จุดกำเนิดยังคงอยู่ที่เดิม. ความสัมพันธ์ระหว่างพิกัดเดิม \((x,y)\) และพิกัดใหม่ \((x',y')\) คือ:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ x = x'\cos\theta - y'\sin\theta, \quad y = x'\sin\theta + y'\cos\theta \]</div>
+                    <!-- Example Button -->
+                    <button @click="showExample = !showExample" class="w-full text-left bg-black/20 hover:bg-black/30 p-3 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600 flex items-center justify-between">
+                        <span class="font-bold text-teal-400">ตัวอย่างการนำไปใช้</span>
+                        <svg :class="showExample ? 'rotate-180' : ''" class="w-5 h-5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <!-- Collapsible Example -->
+                    <div x-show="showExample" x-transition class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 text-sm">
+                        <p>ในโปรแกรมแก้ไขรูปภาพ เมื่อคุณ 'หมุน' รูปภาพ แต่ต้องการ 'ครอบตัด' (crop) ภาพในแนวตั้งและแนวนอนตามปกติ โปรแกรมจะต้องคำนวณพิกัดใหม่ของแต่ละพิกเซลบนแกนที่หมุนไปเทียบกับกรอบการแสดงผลเดิม นี่คือการใช้ Rotation of Axes ในทางปฏิบัติ</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ปรับมุม \(\theta\) เพื่อดูการหมุนแกนและพิกัดใหม่ของจุด P</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <label class="text-sm font-bold text-slate-300 block mb-2">มุมหมุน \(\theta\): <span x-text="`${rotation.theta.toFixed(1)}^\circ`"></span></label>
+                                <input type="range" x-model.number="rotation.theta" min="0" max="360" step="0.5" class="w-full accent-pink-500">
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner space-y-3">
+                                <p>พิกัดเดิม P(x,y): <span class="text-amber-400" x-text="`(${rotation.p.x.toFixed(1)}, ${rotation.p.y.toFixed(1)})`"></span></p>
+                                <div class="pt-2 border-t border-slate-700/50">
+                                    <p class="text-green-400">x' = x cosθ + y sinθ</p>
+                                    <p class="text-green-400">y' = -x sinθ + y cosθ</p>
+                                    <p class="mt-1">พิกัดใหม่ P(x',y'): <span class="font-bold" x-text="`(${rotation.p_new.x.toFixed(1)}, ${rotation.p_new.y.toFixed(1)})`"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <path :d="rotation.arcPath" fill="rgba(249, 115, 22, 0.3)" />
+                                <g :transform="`rotate(${-rotation.theta}, 220, 220)`">
+                                    <line x1="0" y1="220" x2="440" y2="220" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                    <line x1="220" y1="0" x2="220" y2="440" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                    <text fill="#f97316" font-size="12" x="425" y="215">x'</text><text fill="#f97316" font-size="12" x="225" y="15">y'</text>
+                                </g>
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <circle :cx="toCanvas(rotation.p.x)" :cy="toCanvas(rotation.p.y, true)" r="7" fill="#ec4899"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 5: Removal of xy-Term -->
+            <div x-data="{ tab: 'theory', showExample: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การกำจัดพจน์ xy (§111)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">The xy Terminator</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>เราสามารถกำจัดพจน์ \(xy\) ออกจากสมการกำลังสองทั่วไป \(ax^2+2hxy+by^2+\dots=0\) ได้เสมอ โดยการหมุนแกนพิกัดไปเป็นมุม \(\theta\) ซึ่งหาได้จาก:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">\[ \tan(2\theta) = \frac{2h}{a-b} \]</div>
+                    <!-- Example Button -->
+                    <button @click="showExample = !showExample" class="w-full text-left bg-black/20 hover:bg-black/30 p-3 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600 flex items-center justify-between">
+                        <span class="font-bold text-teal-400">ตัวอย่างการนำไปใช้</span>
+                        <svg :class="showExample ? 'rotate-180' : ''" class="w-5 h-5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <!-- Collapsible Example -->
+                    <div x-show="showExample" x-transition class="bg-slate-900/50 p-4 rounded-lg border border-slate-700 text-sm">
+                        <p>วงโคจรของดาวหางที่เอียงทำมุมกับระนาบสุริยวิถี เมื่อมองจากด้านบน (Top-down view) จะปรากฏเป็นวงรีที่ 'เอียง' ซึ่งมีพจน์ \(xy\) ในสมการ การหมุนแกนพิกัดให้ตรงกับแกนหลักของวงรี จะช่วยกำจัดพจน์ \(xy\) และทำให้เราหาสมบัติของวงโคจร เช่น ระยะใกล้-ไกลที่สุดจากดวงอาทิตย์ ได้ง่ายขึ้น</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ใส่สัมประสิทธิ์ a, 2h, b เพื่อคำนวณมุมหมุน \(\theta\) ที่ใช้กำจัดพจน์ xy</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="number" x-model.number="terminator.a" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="a">
+                                <input type="number" x-model.number="terminator.h2" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="2h">
+                                <input type="number" x-model.number="terminator.b" class="w-full bg-slate-900 p-2 rounded text-center" placeholder="b">
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner">
+                                <p>มุมที่ต้องหมุน \(\theta\): <span class="text-amber-400 font-bold" x-text="`${terminator.theta.toFixed(2)}^\circ`"></span></p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <g :transform="`rotate(${-terminator.theta}, 220, 220)`">
+                                    <path :d="terminator.path" fill="none" stroke="#ec4899" stroke-width="2.5"/>
+                                    <line x1="0" y1="220" x2="440" y2="220" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                    <line x1="220" y1="0" x2="220" y2="440" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                </g>
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Exercises -->
+            <div class="bg-slate-800/50 p-6 rounded-2xl border border-dashed border-white/20">
+                <h3 class="text-2xl font-bold text-slate-100">แบบฝึกหัดทบทวน (Review Exercises)</h3>
+                <div class="mt-4 space-y-4 text-slate-300">
+                    <p><strong>ตัวอย่างโจทย์ (จาก Exercise 33):</strong> จงแปลงสมการ \(x^2 - 2y^2 - 6x + 8y = 9\) โดยการเลื่อนจุดกำเนิดไปที่ \((3,2)\).</p>
+                    <p class="text-sm text-slate-400"><i>คำใบ้: แทนค่า \(x = x' + 3\) และ \(y = y' + 2\) ลงในสมการเดิม แล้วจัดรูปให้ง่ายขึ้น</i></p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">ดัดแปลงจาก Siceloff, Wentworth, & Smith (1922). <i>Analytic Geometry</i>. Chapter VI.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('pageData', () => ({
+                isDragging: false, dragTarget: null, dragPoint: '',
+                toCanvas(val, isY = false) { return isY ? 220 - (val * 20) : 220 + (val * 20); },
+                toCartesian(val, isY = false) { return isY ? (220 - val) / 20 : (val - 220) / 20; },
+
+                concept: { translated: false, h: 2, k: 3, r: 8 },
+
+                translation: {
+                    o: { h: 2, k: 3 }, p: { x: 7, y: 8 },
+                    get p_new() { return { x: this.p.x - this.o.h, y: this.p.y - this.o.k }; }
+                },
+
+                simplifier: {
+                    A: 1, C: 1, D: -4, E: -6, F: 4,
+                    get h() { return (this.A === 0) ? 'N/A' : (-this.D / (2 * this.A)).toFixed(2); },
+                    get h_calc() { return (this.A === 0) ? 'N/A' : `-${this.D} / (2*${this.A}) = ${this.h}`; },
+                    get k() { return (this.C === 0) ? 'N/A' : (-this.E / (2 * this.C)).toFixed(2); },
+                    get k_calc() { return (this.C === 0) ? 'N/A' : `-${this.E} / (2*${this.C}) = ${this.k}`; },
+                    get origin() { return `(${this.h}, ${this.k})`},
+                    get newEq() {
+                        if (this.h === 'N/A' || this.k === 'N/A') return 'ไม่สามารถกำจัดพจน์ได้';
+                        const F_new = this.A * this.h**2 + this.C * this.k**2 + this.D * this.h + this.E * this.k + this.F;
+                        return `${this.A}x'² + ${this.C}y'² + ${F_new.toFixed(2)} = 0`;
+                    }
+                },
+
+                rotation: {
+                    theta: 45, p: {x: 5, y: 2},
+                    get p_new() {
+                        const rad = this.theta * Math.PI / 180;
+                        const cos = Math.cos(rad);
+                        const sin = Math.sin(rad);
+                        const x_new = this.p.x * cos + this.p.y * sin;
+                        const y_new = -this.p.x * sin + this.p.y * cos;
+                        return { x: x_new, y: y_new };
+                    }
+                },
+
+                terminator: {
+                    a: 5, h2: 4, b: 8,
+                    get h() { return this.h2 / 2; },
+                    get theta() {
+                        if (Math.abs(this.a - this.b) < 1e-9) return 45;
+                        return 0.5 * Math.atan(this.h2 / (this.a - this.b)) * 180 / Math.PI;
+                    },
+                    get path() {
+                        const rad = this.theta * Math.PI / 180;
+                        const cos = Math.cos(rad), sin = Math.sin(rad);
+                        const A_prime = this.a * cos**2 + this.h2 * sin * cos + this.b * sin**2;
+                        const C_prime = this.a * sin**2 - this.h2 * sin * cos + this.b * cos**2;
+                        
+                        // Assuming it's an ellipse for demonstration
+                        const rx = Math.sqrt(200 / Math.abs(A_prime));
+                        const ry = Math.sqrt(200 / Math.abs(C_prime));
+                        
+                        return `M ${this.$data.toCanvas(rx)} 220 A ${rx*20} ${ry*20} 0 1 0 ${this.$data.toCanvas(-rx)} 220 A ${rx*20} ${ry*20} 0 1 0 ${this.$data.toCanvas(rx)} 220`;
+                    }
+                },
+
+                dragStart(e) {
+                    if (!e.target.dataset.point) return;
+                    this.isDragging = true;
+                    this.dragTarget = e.target.closest('svg')?.id;
+                    this.dragPoint = e.target.dataset.point;
+                    window.addEventListener('pointermove', this.dragMove);
+                    window.addEventListener('pointerup', this.dragEnd);
+                    this.dragMove(e);
+                },
+                dragEnd() {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    window.removeEventListener('pointermove', this.dragMove);
+                    window.removeEventListener('pointerup', this.dragEnd);
+                },
+                dragMove(e) {
+                    if (!this.isDragging || !this.dragTarget) return;
+                    const rect = document.getElementById(this.dragTarget).getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    let newX = this.toCartesian(clientX - rect.left);
+                    let newY = this.toCartesian(clientY - rect.top, true);
+
+                    if (this.dragTarget === 'translation-canvas') {
+                        if (this.dragPoint === 'origin') {
+                            this.translation.o.h = newX;
+                            this.translation.o.k = newY;
+                        } else if (this.dragPoint === 'p') {
+                            this.translation.p.x = newX;
+                            this.translation.p.y = newY;
+                        }
+                    }
+                },
+
+                init() {
+                    this.dragMove = this.dragMove.bind(this);
+                    this.dragEnd = this.dragEnd.bind(this);
+                    this.$nextTick(() => MathJax.typeset());
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

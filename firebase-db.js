@@ -1,56 +1,77 @@
-// import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+// Import Firestore functions instead of Realtime Database
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 
 /**
- * Fetches all user data from Firebase and populates localStorage.
- * This function is now disabled as cloud functionality has been removed.
+ * Fetches user data from Firestore and populates localStorage.
  * @param {string} userId - The UID of the currently logged-in user.
  */
-export async function syncFirebaseToLocal(userId) {
-    // Cloud sync functionality has been removed. This function does nothing.
-    return;
+export async function syncFirestoreToLocal(userId) {
+    if (!userId || userId === 'guest') return;
+
+    const db = getFirestore();
+    const userDocRef = doc(db, "users", userId);
+
+    try {
+        const docSnap = await getDoc(userDocRef);
+        if (docSnap.exists()) {
+            const data = docSnap.data();
+            console.log("Syncing Firestore data to local storage:", data);
+
+            // Sync profile data
+            if (data.profile) {
+                localStorage.setItem(`geometryLeoUsername_${userId}`, data.profile.username || '');
+                localStorage.setItem(`geometryLeoAvatarImage_${userId}`, data.profile.avatarImage || '');
+                localStorage.setItem(`geometryLeoUserEmail_${userId}`, data.profile.email || '');
+                localStorage.setItem(`geometryLeoUserProvider_${userId}`, data.profile.provider || '');
+            }
+
+            // Sync game state and progress into a single local object
+            const localGameState = {
+                ...data.gameState,
+                ...data.progress
+            };
+            if (data.gameState || data.progress) {
+                localStorage.setItem(`geometryLeoGameState_${userId}`, JSON.stringify(localGameState));
+            }
+
+            // Sync completed stages
+            if (data.progress && data.progress.completedStages) {
+                const completedStagesArray = Object.keys(data.progress.completedStages);
+                localStorage.setItem(`completedStages_${userId}`, JSON.stringify(completedStagesArray));
+            }
+        } else {
+            console.log("No data for user in Firestore. A new record will be created on the first save.");
+        }
+    } catch (error) {
+        console.error("Error syncing data from Firestore to local storage:", error);
+    }
 }
 
 /**
- * Saves a specific piece of local data back to Firebase using an efficient update.
- * This function is exposed on the window object to be called from non-module scripts.
- * @param {string} userId - The UID of the user.
- * @param {string} key - The base key from localStorage (e.g., 'geometryLeoGameState').
- * @param {any} data - The data to be saved.
+ * Gathers all local data and saves it to the user's document in Firestore.
+ * This function is designed to be called after any local data change.
  */
-/* --- การบันทึกข้อมูลขึ้น Cloud ถูกปิดใช้งานชั่วคราว ---
- * function _syncLocalToFirebase(userId, key, data) {
- *     if (!userId || userId === 'guest') return;
- * 
- *     const db = getDatabase();
- *     const updates = {};
- * 
- *     switch (key) {
- *         case 'geometryLeoUsername':
- *             updates[`/users/${userId}/profile/username`] = data;
- *             break;
- *         case 'geometryLeoAvatarImage':
- *             updates[`/users/${userId}/profile/avatarImage`] = data;
- *             break;
- *         case 'geometryLeoGameState':
- *             const { points, level, exp, nextLevelExp, lastLogin, streakDays } = data;
- *             updates[`/users/${userId}/gameState`] = { points, level, exp, nextLevelExp };
- *             updates[`/users/${userId}/progress/lastLogin`] = lastLogin;
- *             updates[`/users/${userId}/progress/streakDays`] = streakDays;
- *             break;
- *         case 'completedStages':
- *             const stagesObject = data.reduce((obj, stageId) => ({ ...obj, [stageId]: true }), {});
- *             updates[`/users/${userId}/progress/completedStages`] = stagesObject;
- *             break;
- *         default:
- *             return; // Do not save unknown keys
- *     }
- * 
- *     if (Object.keys(updates).length > 0) {
- *         update(ref(db), updates)
- *             .catch(error => console.error(`Failed to save ${key} to Firebase:`, error));
- *     }
- * }
-*/
+async function syncDataToFirestore() {
+    const userId = window.getCurrentUserId();
+    if (!userId || userId === 'guest') {
+        return; // Don't save for guests
+    }
 
-// Expose the sync function to the global scope for script.js
-// window._syncLocalToFirebase = _syncLocalToFirebase; // ปิดใช้งานการ export ฟังก์ชัน
+    // Get the complete, structured data object from script.js
+    const playerData = window.getPlayerCloudDataObject();
+    if (!playerData) return;
+
+    const db = getFirestore();
+    const userDocRef = doc(db, "users", userId);
+
+    try {
+        // Use setDoc with merge: true to create or update the document
+        await setDoc(userDocRef, playerData, { merge: true });
+        console.log(`Successfully synced data for user ${userId} to Firestore.`);
+    } catch (error) {
+        console.error(`Failed to sync data to Firestore for user ${userId}:`, error);
+    }
+}
+
+// Expose the sync-to-cloud function to the global scope for script.js
+window.syncDataToFirestore = syncDataToFirestore;

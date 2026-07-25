@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 1: บทนำสู่เรขาคณิตวิเคราะห์ | Geometry Leo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Alpine.js for interactivity -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        svg { touch-action: none; }
+        .katex { font-size: 1.1em !important; }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 1: ระยะทางระหว่างจุดสองจุด</h1>
+                    <p class="text-slate-400 text-sm">Introduction to Analytic Geometry</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()">
+            
+            <!-- Topic 1: Nature of the Subject -->
+            <div class="bg-slate-800/50 p-6 rounded-2xl border border-white/10">
+                <h3 class="text-2xl font-bold text-slate-100">ธรรมชาติของวิชา (Nature of the Subject)</h3>
+                <div class="mt-4 space-y-4 text-slate-300">
+                        <p><strong>พีชคณิต (Algebra)</strong> เกี่ยวข้องกับกฎเกณฑ์ของสัญลักษณ์ที่ใช้แทนตัวเลข ในขณะที่ <strong>เรขาคณิตเบื้องต้น (Elementary Geometry)</strong> ศึกษาเกี่ยวกับตำแหน่งและรูปทรงผ่านการพิสูจน์ทฤษฎีบทต่างๆ ส่วน <strong>ตรีโกณมิติ (Trigonometry)</strong> ศึกษาเกี่ยวกับฟังก์ชันของมุม</p>
+                        <p><strong>เรขาคณิตวิเคราะห์ (Analytic Geometry)</strong> คือการนำเครื่องมือทางพีชคณิตมาประยุกต์ใช้ในการแก้ปัญหาทางเรขาคณิต ทำให้การแก้ปัญหานั้นง่ายและทรงพลังยิ่งขึ้น โดยครอบคลุมทั้งการศึกษาจุดที่หยุดนิ่ง (fixed points) และ "จุดที่กำลังเคลื่อนที่" (points in motion) ซึ่งสร้างเป็นเส้นหรือรูปทรงต่างๆ</p>
+                    </div>
+                </div>
+
+            <!-- Topic 2: Locating Points -->
+            <div class="bg-slate-800/50 p-6 rounded-2xl border border-white/10">
+                <h3 class="text-2xl font-bold text-slate-100">การระบุตำแหน่งจุด (Locating Points)</h3>
+                <div class="mt-4 space-y-4">
+                        <p>เราสามารถระบุตำแหน่งของจุดใดๆ บนระนาบได้โดยใช้เส้นอ้างอิงสองเส้นที่ตัดกัน คือ \(XX'\) (แกน x) และ \(YY'\) (แกน y) ซึ่งตัดกันที่จุด O หรือ <strong>จุดกำเนิด (Origin)</strong></p>
+                        <ul class="list-disc list-inside pl-4 space-y-2">
+                            <li><strong>แอบซิสซา (Abscissa)</strong> หรือค่า \(x\) คือระยะห่างของจุดจากแกน y</li>
+                            <li><strong>ออร์ดิเนต (Ordinate)</strong> หรือค่า \(y\) คือระยะห่างของจุดจากแกน x</li>
+                        </ul>
+                        <p>เมื่อแกนทั้งสองตั้งฉากกัน เราเรียกระบบนี้ว่า <strong>พิกัดฉาก (Rectangular Coordinates)</strong> หากแกนทำมุมอื่นที่ไม่ใช่ 90° จะเรียกว่า <strong>พิกัดเฉียง (Oblique Coordinates)</strong></p>
+                    </div>
+                </div>
+
+            <!-- Topic 3: Signs and Quadrants -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-white/10 overflow-hidden">
+                <div class="p-6 border-b border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">เครื่องหมายและจตุภาค (Signs and Quadrants)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <!-- Theory -->
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>ตามข้อตกลงเรื่องเครื่องหมาย (Convention of Signs):</p>
+                    <ul class="list-disc list-inside pl-4 space-y-2">
+                        <li>ค่า \(x\) จะเป็นบวก (+) เมื่ออยู่ทางขวาของแกน y และเป็นลบ (-) เมื่ออยู่ทางซ้าย</li>
+                        <li>ค่า \(y\) จะเป็นบวก (+) เมื่ออยู่เหนือแกน x และเป็นลบ (-) เมื่ออยู่ด้านใต้</li>
+                    </ul>
+                    <p>แกนพิกัดแบ่งระนาบออกเป็น 4 ส่วนเรียกว่า <strong>จตุภาค (Quadrants)</strong> โดยนับทวนเข็มนาฬิกา เริ่มจากบนขวาเป็นจตุภาคที่ 1</p>
+                </div>
+                <!-- Lab -->
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุดบนกราฟ หรือใช้แถบเลื่อนเพื่อปรับค่าพิกัด (x, y) อย่างละเอียด</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mt-6">
+                        <!-- Controls & Results -->
+                        <div class="lg:col-span-6 space-y-5">
+                            <!-- X Controls -->
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-bold text-slate-300">แกน X (Abscissa)</label>
+                                    <input type="number" x-model.number="coord.x" step="0.1" class="w-20 text-center font-bold text-amber-400 bg-slate-900 border border-slate-600 rounded-md py-0.5 text-sm">
+                                </div>
+                                <input type="range" x-model.number="coord.x" min="-10" max="10" step="0.1" class="w-full accent-pink-500">
+                            </div>
+                            <!-- Y Controls -->
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-bold text-slate-300">แกน Y (Ordinate)</label>
+                                    <input type="number" x-model.number="coord.y" step="0.1" class="w-20 text-center font-bold text-amber-400 bg-slate-900 border border-slate-600 rounded-md py-0.5 text-sm">
+                                </div>
+                                <input type="range" x-model.number="coord.y" min="-10" max="10" step="0.1" class="w-full accent-pink-500">
+                            </div>
+                            <!-- Results -->
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase tracking-wider">ตำแหน่ง</span>
+                                    <span x-text="coord.quadrant" class="text-sm font-bold text-pink-400 mt-0.5 block"></span>
+                                </div>
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase tracking-wider">ระยะจากจุดกำเนิด (r)</span>
+                                    <span x-text="coord.distance" class="text-sm font-bold text-amber-300 mt-0.5 block"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- SVG Canvas -->
+                        <div class="lg:col-span-6 flex justify-center">
+                            <svg id="coord-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10 cursor-grab active:cursor-grabbing">
+                                <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs>
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <text fill="#64748b" font-size="14" x="425" y="215">X</text><text fill="#64748b" font-size="14" x="225" y="15">Y</text>
+                                
+                                <line x1="220" y1="220" :x2="toCanvas(coord.x)" :y2="toCanvas(coord.y, true)" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3,3"/>
+                                <line :x1="toCanvas(coord.x)" :y1="220" :x2="toCanvas(coord.x)" :y2="toCanvas(coord.y, true)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="4"/>
+                                <line :x1="220" :y1="toCanvas(coord.y, true)" :x2="toCanvas(coord.x)" :y2="toCanvas(coord.y, true)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="4"/>
+                                
+                                <circle :cx="toCanvas(coord.x)" :cy="toCanvas(coord.y, true)" r="7" fill="#ec4899" class="transition-all"/>
+                                <text :x="toCanvas(coord.x) + 10" :y="toCanvas(coord.y, true) - 10" font-size="12" font-weight="bold" fill="#f8fafc" x-text="`P(${coord.x.toFixed(1)}, ${coord.y.toFixed(1)})`"></text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 4: Two Fundamental Problems -->
+            <div class="bg-slate-800/50 p-6 rounded-2xl border border-white/10">
+                <h3 class="text-2xl font-bold text-slate-100">ปัญหาพื้นฐานสองประการ (Two Fundamental Problems)</h3>
+                <ol class="list-decimal list-inside pl-4 mt-4 space-y-2">
+                    <li>เมื่อกำหนดสมการมาให้, จงวาดกราฟของสมการนั้น (To plot the graph when the equation is given)</li>
+                    <li>เมื่อกำหนดกราฟหรือเงื่อนไขทางเรขาคณิตมาให้, จงหาสมการของกราฟนั้น (To find the equation when the graph is given)</li>
+                </ol>
+            </div>
+
+            <!-- Topic 5: Plotting Graphs -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-white/10 overflow-hidden">
+                <div class="p-6 border-b border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การวาดกราฟ (Plotting Graphs)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <!-- Theory -->
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>ในการวาดกราฟจากสมการ (ปัญหาข้อที่ 1) เราจะสร้างตารางค่า (Table of Values) โดยการแทนค่า \(x\) ต่างๆ ลงในสมการเพื่อหาค่า \(y\) ที่สอดคล้องกัน จากนั้นจึงลงจุด \((x, y)\) เหล่านั้นบนระนาบและลากเส้นเชื่อมจุดต่างๆ</p>
+                    <h5 class="font-bold text-pink-400 pt-4">ตัวอย่าง: การวาดกราฟของ \(y = 1 + x - x^2\)</h5>
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full text-center border-collapse">
+                            <thead class="bg-black/20">
+                                <tr>
+                                    <th class="p-2 border border-slate-600">ถ้า x =</th>
+                                    <td class="p-2 border border-slate-600">-2</td>
+                                    <td class="p-2 border border-slate-600">-1</td>
+                                    <td class="p-2 border border-slate-600">0</td>
+                                    <td class="p-2 border border-slate-600">1</td>
+                                    <td class="p-2 border border-slate-600">2</td>
+                                    <td class="p-2 border border-slate-600">3</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="p-2 border border-slate-600">แล้ว y =</th>
+                                    <td class="p-2 border border-slate-600">-5</td>
+                                    <td class="p-2 border border-slate-600">-1</td>
+                                    <td class="p-2 border border-slate-600">1</td>
+                                    <td class="p-2 border border-slate-600">1</td>
+                                    <td class="p-2 border border-slate-600">-1</td>
+                                    <td class="p-2 border border-slate-600">-5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Lab -->
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">สำรวจกราฟจากสมการ \(y = ax^2 + bx + c\). ลองปรับค่าสัมประสิทธิ์ a, b, และ c เพื่อดูผลลัพธ์</p>
+                    
+                    <!-- Controls for a, b, c -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6 bg-black/20 p-4 rounded-xl border border-white/10">
+                        <!-- Coeff a -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-bold text-slate-300">สัมประสิทธิ์ a:</label>
+                                <input type="number" x-model.number="parabola.a" step="0.1" class="w-20 text-center font-bold text-amber-400 bg-slate-900 border border-slate-600 rounded-md py-0.5 text-sm">
+                            </div>
+                            <input type="range" x-model.number="parabola.a" min="-2" max="2" step="0.1" class="w-full accent-pink-500">
+                        </div>
+                        <!-- Coeff b -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-bold text-slate-300">สัมประสิทธิ์ b:</label>
+                                <input type="number" x-model.number="parabola.b" step="0.1" class="w-20 text-center font-bold text-amber-400 bg-slate-900 border border-slate-600 rounded-md py-0.5 text-sm">
+                            </div>
+                            <input type="range" x-model.number="parabola.b" min="-5" max="5" step="0.1" class="w-full accent-pink-500">
+                        </div>
+                        <!-- Coeff c -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-sm font-bold text-slate-300">ค่าคงที่ c:</label>
+                                <input type="number" x-model.number="parabola.c" step="0.1" class="w-20 text-center font-bold text-amber-400 bg-slate-900 border border-slate-600 rounded-md py-0.5 text-sm">
+                            </div>
+                            <input type="range" x-model.number="parabola.c" min="-5" max="5" step="0.1" class="w-full accent-pink-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <!-- Analysis Panel -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="bg-black/30 text-slate-100 p-4 rounded-xl font-mono text-center text-lg shadow-inner">
+                                <p class="text-amber-400 font-bold" x-html="parabola.vertexEq"></p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase">จุดยอด (Vertex)</span>
+                                    <span x-text="parabola.vertex" class="text-sm font-bold text-pink-400 mt-0.5 block"></span>
+                                </div>
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase">แกนสมมาตร</span>
+                                    <span x-text="parabola.axis" class="text-sm font-bold text-pink-400 mt-0.5 block"></span>
+                                </div>
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase">Discriminant (Δ)</span>
+                                    <span x-text="parabola.discriminant" class="text-sm font-bold text-amber-300 mt-0.5 block"></span>
+                                </div>
+                                <div class="bg-black/20 p-3 rounded-xl border border-white/10">
+                                    <span class="text-slate-400 font-bold block uppercase">ลักษณะกราฟ</span>
+                                    <span x-text="parabola.shape" class="text-sm font-bold text-amber-300 mt-0.5 block"></span>
+                                </div>
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10 text-xs">
+                                <span class="font-bold text-slate-300 block uppercase">จุดตัดแกน X (Roots)</span>
+                                <p x-html="parabola.roots" class="text-slate-300 font-semibold mt-1"></p>
+                            </div>
+                        </div>
+                        <!-- Canvas -->
+                        <div class="lg:col-span-6 flex justify-center">
+                            <svg viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                
+                                <line :x1="toCanvas(parabola.h)" y1="0" :x2="toCanvas(parabola.h)" y2="440" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                <path :d="parabola.path" fill="none" stroke="#ec4899" stroke-width="2.5" />
+                                <circle :cx="toCanvas(parabola.h)" :cy="toCanvas(parabola.k, true)" r="5" fill="#f97316"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">อ้างอิงจาก Siceloff, L. P., Wentworth, G., & Smith, D. E. (1922). <i>Analytic Geometry</i>. Chapter I.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('pageData', () => ({
+                isDragging: false,
+
+                toCanvas(val, isY = false) {
+                    return isY ? 220 - (val * 20) : 220 + (val * 20);
+                },
+                toCartesian(val, isY = false) {
+                    return isY ? (220 - val) / 20 : (val - 220) / 20;
+                },
+
+                // --- Lab 1: Coordinate & Quadrant Analyzer ---
+                coord: {
+                    x: 4,
+                    y: 3,
+                    get quadrant() {
+                        if (this.x > 0 && this.y > 0) return 'จตุภาคที่ 1 (+, +)';
+                        if (this.x < 0 && this.y > 0) return 'จตุภาคที่ 2 (-, +)';
+                        if (this.x < 0 && this.y < 0) return 'จตุภาคที่ 3 (-, -)';
+                        if (this.x > 0 && this.y < 0) return 'จตุภาคที่ 4 (+, -)';
+                        if (this.x === 0 && this.y === 0) return 'จุดกำเนิด (Origin)';
+                        if (this.x === 0) return 'บนแกน Y';
+                        if (this.y === 0) return 'บนแกน X';
+                        return '';
+                    },
+                    get distance() {
+                        return Math.sqrt(this.x**2 + this.y**2).toFixed(2) + ' หน่วย';
+                    }
+                },
+
+                // --- Lab 2: Parabola Analyzer ---
+                parabola: {
+                    a: 1, b: -2, c: -3,
+                    get h() { return Math.abs(this.a) < 1e-9 ? 0 : -this.b / (2 * this.a); },
+                    get k() { return this.a * this.h**2 + this.b * this.h + this.c; },
+                    get vertexEq() {
+                        const aStr = this.a.toFixed(2).replace(/\.00$/, '');
+                        const hStr = Math.abs(this.h).toFixed(2).replace(/\.00$/, '');
+                        const kStr = Math.abs(this.k).toFixed(2).replace(/\.00$/, '');
+                        return `y = ${aStr}(x ${this.h > 0 ? '-' : '+'} ${hStr})² ${this.k > 0 ? '+' : '-'} ${kStr}`;
+                    },
+                    get vertex() { return `(${this.h.toFixed(2)}, ${this.k.toFixed(2)})`; },
+                    get axis() { return `x = ${this.h.toFixed(2)}`; },
+                    get shape() { return this.a > 0 ? 'หงาย' : (this.a < 0 ? 'คว่ำ' : 'เส้นตรง'); },
+                    get discriminant() { return (this.b**2 - 4 * this.a * this.c).toFixed(2); },
+                    get roots() {
+                        const disc = this.b**2 - 4 * this.a * this.c;
+                        if (Math.abs(this.a) < 1e-9) {
+                            if (Math.abs(this.b) < 1e-9) return this.c === 0 ? 'กราฟทับแกน X' : 'ไม่มีจุดตัดแกน X';
+                            return `เป็นเส้นตรง, จุดตัด X คือ (${(-this.c/this.b).toFixed(2)}, 0)`;
+                        }
+                        if (disc < 0) return 'ไม่มีจุดตัดแกน X (รากเป็นจำนวนจินตภาพ)';
+                        if (disc === 0) return `สัมผัสแกน X ที่: x = ${(-this.b / (2 * this.a)).toFixed(2)}`;
+                        const r1 = (-this.b + Math.sqrt(disc)) / (2 * this.a);
+                        const r2 = (-this.b - Math.sqrt(disc)) / (2 * this.a);
+                        return `มี 2 คำตอบ: x₁ = ${r1.toFixed(2)}, x₂ = ${r2.toFixed(2)}`;
+                    },
+                    get path() {
+                        let points = [];
+                        // แก้ไข: คำนวณพิกัด Canvas โดยตรงเพื่อหลีกเลี่ยงปัญหา 'this' context ภายใน getter
+                        // ตรรกะคือ: canvasX = 220 + (val * 20), canvasY = 220 - (val * 20)
+                        for (let x = -11; x <= 11; x += 0.1) {
+                            const y = this.a * x**2 + this.b * x + this.c;
+                            points.push(`${220 + (x * 20)},${220 - (y * 20)}`);
+                        }
+                        return points.length > 1 ? 'M ' + points.join(' L ') : '';
+                    }
+                },
+
+                // --- Canvas Interaction Logic (from chapter3.html) ---
+                dragStart(e) {
+                    this.isDragging = true;
+                    this.dragMove(e);
+                },
+                dragEnd() {
+                    this.isDragging = false;
+                },
+                dragMove(e) {
+                    if (!this.isDragging) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    
+                    let newX = this.toCartesian(clientX - rect.left);
+                    let newY = this.toCartesian(clientY - rect.top, true);
+
+                    this.coord.x = Math.round(Math.max(-10, Math.min(10, newX)) * 10) / 10;
+                    this.coord.y = Math.round(Math.max(-10, Math.min(10, newY)) * 10) / 10;
+                },
+
+                init() {
+                    // Set parabola to match theory example y = 1 + x - x^2
+                    this.parabola.a = -1;
+                    this.parabola.b = 1;
+                    this.parabola.c = 1;
+
+                    const canvas = document.getElementById('coord-canvas');
+                    canvas.addEventListener('pointermove', this.dragMove.bind(this));
+                    window.addEventListener('pointerup', this.dragEnd.bind(this));
+
+                    this.$nextTick(() => MathJax.typeset());
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

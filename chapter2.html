@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>บทที่ 2: ขนาดทางเรขาคณิต | Geometry Leo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Alpine.js for interactivity -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'EB Garamond', serif; }
+        svg { touch-action: none; }
+        .katex { font-size: 1.1em !important; }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">บทที่ 2: ขนาดทางเรขาคณิต</h1>
+                    <p class="text-slate-400 text-sm">Geometric Magnitudes</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar" x-data="pageData()">
+            
+            <!-- Topic 1: Directed Segments -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">ส่วนของเส้นตรงที่มีทิศทาง (Directed Segments)</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎี</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>ในเรขาคณิตวิเคราะห์ ระยะทางระหว่างจุดสองจุดบนเส้นตรงจะคำนึงถึงทิศทางด้วย โดยมีข้อตกลงว่าระยะทางจากจุด A ไปยังจุด B จะมีเครื่องหมายตรงกันข้ามกับระยะทางจาก B ไป A</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ AB = -BA \]
+                    </div>
+                    <p>พิกัดของจุดก็เป็นขนาดที่มีทิศทางเช่นกัน โดย <strong>แอบซิสซา (abscissa)</strong> หรือพิกัด \(x\) คือระยะทางที่วัดจากแกน Y และ <strong>ออร์ดิเนต (ordinate)</strong> หรือพิกัด \(y\) คือระยะทางที่วัดจากแกน X</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ลากจุด A และ B บนแกน X เพื่อสังเกตระยะทางที่มีทิศทาง</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10 font-mono text-sm">
+                                <p class="font-sans font-bold text-slate-300 mb-2">ระยะจาก A ไป B:</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400">AB = p₂.x - p₁.x</span>
+                                    <span class="text-amber-400 font-bold text-base" x-text="`= ${directed.p2.x.toFixed(1)} - (${directed.p1.x.toFixed(1)}) = ${directed.distAB.toFixed(1)}`"></span>
+                                </div>
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10 font-mono text-sm">
+                                <p class="font-sans font-bold text-slate-300 mb-2">ระยะจาก B ไป A:</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-400">BA = p₁.x - p₂.x</span>
+                                    <span class="text-pink-400 font-bold text-base" x-text="`= ${directed.p1.x.toFixed(1)} - ${directed.p2.x.toFixed(1)} = ${directed.distBA.toFixed(1)}`"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="directed-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs>
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/>
+                                <line :x1="toCanvas(directed.p1.x)" y1="220" :x2="toCanvas(directed.p2.x)" y2="220" stroke="#ec4899" stroke-width="3"/>
+                                <circle :cx="toCanvas(directed.p1.x)" cy="220" r="7" fill="#f97316" class="cursor-grab" data-point="p1"/>
+                                <circle :cx="toCanvas(directed.p2.x)" cy="220" r="7" fill="#3b82f6" class="cursor-grab" data-point="p2"/>
+                                <text :x="toCanvas(directed.p1.x)" y="210" fill="#f97316" text-anchor="middle" font-weight="bold">A</text>
+                                <text :x="toCanvas(directed.p2.x)" y="210" fill="#3b82f6" text-anchor="middle" font-weight="bold">B</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2: Distance Formula -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">ระยะห่างระหว่างจุดสองจุด (Distance Formula) [§17-19]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>กำหนดจุด \(P_1(x_1, y_1)\) และ \(P_2(x_2, y_2)\). เราสามารถหาระยะห่าง \(d\) ระหว่างสองจุดนี้ได้โดยใช้ทฤษฎีบทพีทาโกรัส</p>
+                    <h5 class="font-bold text-pink-400 pt-4">บทพิสูจน์ (Proof)</h5>
+                    <p>สร้างสามเหลี่ยมมุมฉาก \(P_1QP_2\) โดยให้ \(Q\) มีพิกัด \((x_2, y_1)\). จะได้ว่า:</p>
+                    <ul class="list-disc list-inside pl-4">
+                        <li>ความยาวด้านประชิดมุมฉากแนวนอน: \(P_1Q = x_2 - x_1\)</li>
+                        <li>ความยาวด้านประชิดมุมฉากแนวตั้ง: \(QP_2 = y_2 - y_1\)</li>
+                    </ul>
+                    <p>จากทฤษฎีบทพีทาโกรัส \( (P_1P_2)^2 = (P_1Q)^2 + (QP_2)^2 \), จะได้สูตรระยะห่างในพิกัดฉาก:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2} \]
+                    </div>
+                    <h5 class="font-bold text-pink-400 pt-4">กรณีพิกัดเฉียง (Oblique Coordinates)</h5>
+                    <p>หากแกนพิกัดทำมุม \(\omega\) ต่อกัน สูตรจะเปลี่ยนเป็น: \(d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + 2(x_2-x_1)(y_2-y_1)\cos\omega}\)</p>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                     <p class="mt-0 mb-6 text-slate-400">ลากจุด \(P_1\) และ \(P_2\) เพื่อดูการคำนวณระยะห่าง \(d\) แบบสด</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10 grid grid-cols-2 gap-x-4">
+                                <p>\(P_1\): <span class="font-mono" x-text="`(${distance.p1.x.toFixed(1)}, ${distance.p1.y.toFixed(1)})`"></span></p>
+                                <p>\(P_2\): <span class="font-mono" x-text="`(${distance.p2.x.toFixed(1)}, ${distance.p2.y.toFixed(1)})`"></span></p>
+                            </div>
+                            <div class="bg-black/30 text-slate-100 p-4 rounded-xl font-mono text-sm shadow-inner space-y-2">
+                                <p class="text-xs text-slate-400">\(d = \sqrt{ (x_2-x_1)^2 + (y_2-y_1)^2 }\)</p>
+                                <p x-text="`d = \\sqrt{ (${distance.dx.toFixed(1)})^2 + (${distance.dy.toFixed(1)})^2 }`"></p>
+                                <p x-text="`d = \\sqrt{ ${distance.dxSq.toFixed(1)} + ${distance.dySq.toFixed(1)} }`"></p>
+                                <p class="text-amber-400 font-bold" x-text="`d = ${distance.dist.toFixed(2)}`"></p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="distance-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs>
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Triangle -->
+                                <path :d="distance.trianglePath" fill="none" stroke="rgba(249, 115, 22, 0.5)" stroke-width="1.5" stroke-dasharray="4"/>
+                                <!-- Main line -->
+                                <line :x1="toCanvas(distance.p1.x)" :y1="toCanvas(distance.p1.y, true)" :x2="toCanvas(distance.p2.x)" :y2="toCanvas(distance.p2.y, true)" stroke="#ec4899" stroke-width="2.5"/>
+                                <!-- Points -->
+                                <circle :cx="toCanvas(distance.p1.x)" :cy="toCanvas(distance.p1.y, true)" r="7" fill="#f97316" class="cursor-grab" data-point="p1"/>
+                                <circle :cx="toCanvas(distance.p2.x)" :cy="toCanvas(distance.p2.y, true)" r="7" fill="#3b82f6" class="cursor-grab" data-point="p2"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 3: Slope and Inclination -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">ความชันและมุมเอียง (Slope and Inclination) [§20-24]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p><strong>มุมเอียง (Inclination, \(\alpha\))</strong> คือมุมที่วัดจากแกน X ฝั่งบวกในทิศทวนเข็มนาฬิกาไปยังเส้นตรง มีค่าตั้งแต่ \(0^\circ\) ถึง \(180^\circ\).</p>
+                    <p><strong>ความชัน (Slope, \(m\))</strong> คือค่าแทนเจนต์ของมุมเอียง ซึ่งบอกถึงความลาดชันของเส้นตรง</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ m = \tan\alpha = \frac{y_2 - y_1}{x_2 - x_1} \]
+                    </div>
+                    <h5 class="font-bold text-pink-400 pt-4">เงื่อนไขเส้นตั้งฉาก (Condition for Perpendicular Lines)</h5>
+                    <p>ถ้าเส้นตรง \(l_1\) และ \(l_2\) ตั้งฉากกัน และไม่มีเส้นใดขนานกับแกน Y, จะได้ว่า \(\alpha_2 = \alpha_1 + 90^\circ\). ดังนั้น:</p>
+                    <p>\(\tan\alpha_2 = \tan(\alpha_1 + 90^\circ) = -\cot\alpha_1 = -\frac{1}{\tan\alpha_1}\)</p>
+                    <p>ซึ่งนำไปสู่เงื่อนไขที่สำคัญคือผลคูณของความชันเป็น -1</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ m_1 m_2 = -1 \]
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ใช้แถบเลื่อนเพื่อปรับมุมเอียง \(\alpha\) และสังเกตค่าความชัน \(m\) ที่เปลี่ยนไป</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-bold text-slate-300">มุมเอียง \(\alpha\)</label>
+                                    <span class="font-mono text-amber-400 font-bold" x-text="`${slope.alpha.toFixed(1)}^\circ`"></span>
+                                </div>
+                                <input type="range" x-model.number="slope.alpha" min="0" max="180" step="0.5" class="w-full accent-pink-500">
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner grid grid-cols-2 gap-x-4 gap-y-2">
+                                <span class="text-slate-400">ความชัน \(m_1\):</span>
+                                <span class="text-amber-400 font-bold text-right" x-text="slope.m1"></span>
+                                <span class="text-slate-400">ความชัน \(m_2\):</span>
+                                <span class="text-pink-400 font-bold text-right" x-text="slope.m2"></span>
+                                <span class="text-slate-400">\(m_1 \times m_2\):</span>
+                                <span class="text-cyan-400 font-bold text-right" x-text="slope.mProduct"></span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Angle Arc -->
+                                <path :d="slope.arcPath" fill="rgba(249, 115, 22, 0.3)" />
+                                <!-- Line 1 -->
+                                <line x1="20" y1="220" x2="420" y2="220" :transform="`rotate(${-slope.alpha}, 220, 220)`" stroke="#ec4899" stroke-width="2.5"/>
+                                <!-- Line 2 (Perpendicular) -->
+                                <line x1="20" y1="220" x2="420" y2="220" :transform="`rotate(${-slope.alpha - 90}, 220, 220)`" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 4: Division of a Segment -->
+            <div x-data="{ tab: 'theory' }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">การแบ่งส่วนของเส้นตรง (Division of a Segment) [§27-28]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>ให้จุด \(P_0(x_0, y_0)\) เป็นจุดที่แบ่งส่วนของเส้นตรง \(P_1P_2\) ด้วยอัตราส่วน \(r = P_1P_0 / P_0P_2\).</p>
+                    <h5 class="font-bold text-pink-400 pt-4">สูตรการแบ่งส่วนของเส้นตรง</h5>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ x_0 = \frac{x_1 + rx_2}{1+r}, \quad y_0 = \frac{y_1 + ry_2}{1+r} \]
+                    </div>
+                    <p>บทพิสูจน์อาศัยหลักการของรูปสามเหลี่ยมคล้าย หรือการใช้เส้นมัธยฐานของรูปสี่เหลี่ยมคางหมูที่เกิดจากการลากเส้นขนานกับแกนพิกัด</p>
+                    <h5 class="font-bold text-pink-400 pt-4">สูตรจุดกึ่งกลาง (Midpoint Formula)</h5>
+                    <p>ในกรณีพิเศษที่ \(P_0\) เป็นจุดกึ่งกลาง, อัตราส่วน \(r\) จะเท่ากับ 1. เมื่อแทนค่า \(r=1\) ลงในสูตรข้างต้น จะได้สูตรจุดกึ่งกลาง:</p>
+                    <div class="text-center bg-black/20 py-3 rounded-lg">
+                        \[ x_0 = \frac{x_1 + x_2}{2}, \quad y_0 = \frac{y_1 + y_2}{2} \]
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400">ปรับค่าอัตราส่วน \(r\) เพื่อเลื่อนจุดแบ่ง \(P_0\) บนเส้นตรง \(P_1P_2\)</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-bold text-slate-300">อัตราส่วน \(r\)</label>
+                                    <span class="font-mono text-amber-400 font-bold" x-text="division.r.toFixed(2)"></span>
+                                </div>
+                                <input type="range" x-model.number="division.r" min="-5" max="5" step="0.05" class="w-full accent-pink-500">
+                                <p class="text-xs text-slate-400 mt-2 text-center">\(r = P_1P_0 / P_0P_2\)</p>
+                            </div>
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-sm shadow-inner space-y-1">
+                                <p>\(P_1\): <span class="float-right" x-text="`(${division.p1.x}, ${division.p1.y})`"></span></p>
+                                <p>\(P_2\): <span class="float-right" x-text="`(${division.p2.x}, ${division.p2.y})`"></span></p>
+                                <p class="text-amber-400 font-bold mt-2">\(P_0\): <span class="float-right" x-text="`(${division.p0.x.toFixed(2)}, ${division.p0.y.toFixed(2)})`"></span></p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="division-canvas" @pointerdown="dragStart($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Line P1P2 -->
+                                <line :x1="toCanvas(division.p1.x)" :y1="toCanvas(division.p1.y, true)" :x2="toCanvas(division.p2.x)" :y2="toCanvas(division.p2.y, true)" stroke="#475569" stroke-width="2"/>
+                                <!-- Points -->
+                                <circle :cx="toCanvas(division.p1.x)" :cy="toCanvas(division.p1.y, true)" r="7" fill="#f97316" class="cursor-grab" data-point="p1"/>
+                                <circle :cx="toCanvas(division.p2.x)" :cy="toCanvas(division.p2.y, true)" r="7" fill="#3b82f6" class="cursor-grab" data-point="p2"/>
+                                <circle :cx="toCanvas(division.p0.x)" :cy="toCanvas(division.p0.y, true)" r="7" fill="#ec4899"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 5: Area of a Triangle -->
+            <div x-data="{ tab: 'theory', showProof: false, showDetProof: false }" class="bg-slate-800/50 rounded-2xl border border-dashed border-white/20 overflow-hidden">
+                <div class="p-6 border-b border-dashed border-slate-700/50">
+                    <h3 class="text-2xl font-bold text-slate-100">พื้นที่ของรูปสามเหลี่ยม (Area of a Triangle) [§30-31]</h3>
+                    <div class="mt-4 flex border-b border-slate-700">
+                        <button @click="tab = 'theory'; $nextTick(() => MathJax.typeset())" :class="tab === 'theory' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ทฤษฎีและบทพิสูจน์</button>
+                        <button @click="tab = 'lab'" :class="tab === 'lab' ? 'border-amber-400 text-amber-400' : 'border-transparent text-slate-400'" class="px-4 py-2 border-b-2 font-medium transition">ห้องทดลอง</button>
+                    </div>
+                </div>
+                <div x-show="tab === 'theory'" class="p-6 space-y-4">
+                    <p>พื้นที่ของรูปสามเหลี่ยมที่มีจุดยอดที่ \(P_1(x_1, y_1)\), \(P_2(x_2, y_2)\), และ \(P_3(x_3, y_3)\) สามารถคำนวณได้จากสูตรด้านล่างนี้</p>
+                    
+                    <!-- Formula Button -->
+                    <button @click="showProof = !showProof; $nextTick(() => MathJax.typeset())" class="w-full text-left bg-black/20 hover:bg-black/30 p-4 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600">
+                        <div class="text-center text-sm overflow-x-auto pb-2 no-scrollbar">
+                            \[ \text{Area} = \frac{1}{2} (x_1y_2 - x_2y_1 + x_2y_3 - x_3y_2 + x_3y_1 - x_1y_3) \]
+                        </div>
+                        <div class="text-center text-xs text-amber-400 mt-4 flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            <span x-text="showProof ? 'ซ่อนบทพิสูจน์' : 'แสดงบทพิสูจน์'"></span>
+                        </div>
+                    </button>
+
+                    <!-- Collapsible Proof Section -->
+                    <div x-show="showProof" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform -translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-4" class="bg-slate-900/50 p-6 rounded-lg border border-slate-700 mt-4">
+                        <h5 class="font-bold text-pink-400 text-lg">บทพิสูจน์โดยใช้พื้นที่สี่เหลี่ยมคางหมู</h5>
+                        <div class="mt-4 space-y-6">
+                            <div class="flex justify-center">
+                                <svg viewBox="0 0 300 200" class="bg-black/20 rounded-lg w-full max-w-md">
+                                    <!-- Trapezoids -->
+                                    <polygon points="50,180 150,180 150,40 50,100" fill="rgba(52, 211, 153, 0.2)"/>
+                                    <polygon points="150,180 250,180 250,120 150,40" fill="rgba(59, 130, 246, 0.2)"/>
+                                    
+                                    <!-- Axes -->
+                                    <line x1="10" y1="180" x2="290" y2="180" stroke="#64748b" stroke-width="1"/>
+                                    <line x1="20" y1="10" x2="20" y2="190" stroke="#64748b" stroke-width="1"/>
+                                    <text fill="#64748b" font-size="10" x="285" y="175">X</text>
+                                    <text fill="#64748b" font-size="10" x="25" y="15">Y</text>
+
+                                    <!-- Projection lines -->
+                                    <line x1="50" y1="100" x2="50" y2="180" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <line x1="150" y1="40" x2="150" y2="180" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+                                    <line x1="250" y1="120" x2="250" y2="180" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+
+                                    <!-- Triangle -->
+                                    <polygon points="50,100 150,40 250,120" fill="rgba(236, 72, 153, 0.5)" stroke="#ec4899" stroke-width="1.5"/>
+
+                                    <!-- Labels -->
+                                    <text fill="#f8fafc" font-size="10" x="40" y="95">P₁</text>
+                                    <text fill="#f8fafc" font-size="10" x="155" y="38">P₂</text>
+                                    <text fill="#f8fafc" font-size="10" x="255" y="125">P₃</text>
+                                    <text fill="#94a3b8" font-size="10" x="45" y="192">M₁</text>
+                                    <text fill="#94a3b8" font-size="10" x="145" y="192">M₂</text>
+                                    <text fill="#94a3b8" font-size="10" x="245" y="192">M₃</text>
+                                </svg>
+                            </div>
+                            <div class="space-y-2">
+                                <p>เราสามารถพิสูจน์สูตรนี้ได้โดยการสร้างรูปสี่เหลี่ยมคางหมู 3 รูป จากการลากเส้นจากจุดยอดทั้งสามมาตั้งฉากกับแกน X. สมมติให้จุดยอดเรียงกันจนมีพิกัด x เป็น \(x_1 < x_2 < x_3\). พื้นที่สามเหลี่ยม (สีชมพู) จะเท่ากับ:</p>
+                                <p class="font-mono text-sm text-center bg-black/20 p-2 rounded">
+                                    (พื้นที่ <span class="text-green-400">สีเขียว</span>) + (พื้นที่ <span class="text-blue-400">สีฟ้า</span>) - (พื้นที่ใต้ P₁P₃)
+                                </p>
+                                <p>จากสูตรพื้นที่สี่เหลี่ยมคางหมู \(\frac{1}{2} \times (\text{ผลบวกด้านคู่ขนาน}) \times (\text{สูง})\), เราจะได้:</p>
+                                <div class="text-center bg-black/20 py-3 rounded-lg mt-2 text-xs overflow-x-auto no-scrollbar">
+                                    \[ \text{Area} = \frac{1}{2}(y_1+y_2)(x_2-x_1) + \frac{1}{2}(y_2+y_3)(x_3-x_2) - \frac{1}{2}(y_1+y_3)(x_3-x_1) \]
+                                </div>
+                                <p class="pt-2">เมื่อกระจายและจัดรูปสมการ จะได้สูตรพื้นที่ตามที่แสดงไว้ข้างต้น</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="pt-4">หรือเขียนในรูปแบบดีเทอร์มิแนนต์ (Determinant) ที่จำง่ายกว่า:</p>
+                    <button @click="showDetProof = !showDetProof; $nextTick(() => MathJax.typeset())" class="w-full text-left bg-black/20 hover:bg-black/30 p-4 rounded-lg transition-all duration-300 border border-slate-700 hover:border-slate-600">
+                        <div class="text-center">
+                            \[ \text{Area} = \frac{1}{2} \begin{vmatrix} x_1 & y_1 & 1 \\ x_2 & y_2 & 1 \\ x_3 & y_3 & 1 \end{vmatrix} \]
+                        </div>
+                        <div class="text-center text-xs text-amber-400 mt-4 flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            <span x-text="showDetProof ? 'ซ่อนบทพิสูจน์' : 'แสดงบทพิสูจน์'"></span>
+                        </div>
+                    </button>
+
+                    <!-- Collapsible Determinant Proof Section -->
+                    <div x-show="showDetProof" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform -translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-4" class="bg-slate-900/50 p-6 rounded-lg border border-slate-700 mt-4 space-y-4">
+                        <h5 class="font-bold text-pink-400 text-lg">บทพิสูจน์โดยการกระจายดีเทอร์มิแนนต์</h5>
+                        <p>เมื่อเรากระจายดีเทอร์มิแนนต์ 3x3 ตามแถวแรก จะได้:</p>
+                        <div class="text-center bg-black/20 py-3 rounded-lg text-xs overflow-x-auto no-scrollbar">
+                            \[ \begin{vmatrix} x_1 & y_1 & 1 \\ x_2 & y_2 & 1 \\ x_3 & y_3 & 1 \end{vmatrix} = x_1 \begin{vmatrix} y_2 & 1 \\ y_3 & 1 \end{vmatrix} - y_1 \begin{vmatrix} x_2 & 1 \\ x_3 & 1 \end{vmatrix} + 1 \begin{vmatrix} x_2 & y_2 \\ x_3 & y_3 \end{vmatrix} \]
+                        </div>
+                        <p>คำนวณดีเทอร์มิแนนต์ 2x2 แต่ละส่วน และกระจายพจน์:</p>
+                        <div class="text-center bg-black/20 py-3 rounded-lg text-xs overflow-x-auto no-scrollbar">
+                            \[ = x_1(y_2 - y_3) - y_1(x_2 - x_3) + (x_2y_3 - x_3y_2) = x_1y_2 - x_1y_3 - x_2y_1 + x_3y_1 + x_2y_3 - x_3y_2 \]
+                        </div>
+                        <p>ซึ่งเมื่อจัดกลุ่มพจน์ใหม่และคูณด้วย \(\frac{1}{2}\) จะได้ผลลัพธ์ตรงกับสูตรพื้นที่รูปแบบแรกทุกประการ</p>
+                    </div>
+                </div>
+                <div x-show="tab === 'lab'" class="p-6">
+                    <p class="mt-0 mb-6 text-slate-400" x-text="area.instruction"></p>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <!-- Left Panel: Controls & Analysis -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <!-- Coordinates Display -->
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/10 font-mono text-sm space-y-2">
+                                <p>P₁ (x₁, y₁): <span class="text-amber-300" x-text="area.points.length > 0 ? `(${area.points[0].x}, ${area.points[0].y})` : '(?, ?)'"></span></p>
+                                <p>P₂ (x₂, y₂): <span class="text-amber-300" x-text="area.points.length > 1 ? `(${area.points[1].x}, ${area.points[1].y})` : '(?, ?)'"></span></p>
+                                <p>P₃ (x₃, y₃): <span class="text-amber-300" x-text="area.points.length > 2 ? `(${area.points[2].x}, ${area.points[2].y})` : '(?, ?)'"></span></p>
+                            </div>
+                            <!-- Shoelace Formula Calculation -->
+                            <div class="bg-black/30 p-4 rounded-xl font-mono text-xs shadow-inner space-y-2">
+                                <p class="text-slate-400 text-sm font-sans font-bold mb-2">การคำนวณ (Shoelace Formula)</p>
+                                <p class="text-green-400">Sum ↘: <span x-text="area.shoelaceR"></span></p>
+                                <p class="text-red-400">Sum ↖: <span x-text="area.shoelaceL"></span></p>
+                                <p>Area = 0.5 * |<span x-text="area.shoelaceR_val.toFixed(2)"></span> - <span x-text="area.shoelaceL_val.toFixed(2)"></span>|</p>
+                                <div class="pt-2 border-t border-slate-700/50 flex justify-between items-baseline">
+                                    <span class="font-bold text-slate-300 font-sans">พื้นที่สุทธิ:</span>
+                                    <span class="font-mono text-amber-400 font-bold text-lg" x-text="area.value"></span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1 text-right" x-text="area.direction"></p>
+                            </div>
+                            <button @click="resetArea()" class="w-full bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 rounded-lg py-2 font-bold transition">
+                                รีเซ็ตจุด
+                            </button>
+                        </div>
+                        <!-- Right Panel: SVG Canvas -->
+                        <div class="lg:col-span-7 flex justify-center">
+                            <svg id="area-canvas" @pointerdown="addAreaPoint($event)" viewBox="0 0 440 440" class="w-full max-w-md h-auto bg-black/20 rounded-xl shadow-inner border border-white/10 cursor-crosshair">
+                                <rect width="440" height="440" fill="url(#grid)" />
+                                <line x1="0" y1="220" x2="440" y2="220" stroke="#475569" stroke-width="1.5"/><line x1="220" y1="0" x2="220" y2="440" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Triangle -->
+                                <path :d="area.path" :fill="area.fillColor" stroke="#ec4899" stroke-width="2"/>
+                                <!-- Points -->
+                                <template x-for="(p, i) in area.points">
+                                    <g>
+                                        <circle :cx="toCanvas(p.x)" :cy="toCanvas(p.y, true)" r="7" fill="#f97316" class="cursor-grab" :data-point="i" @pointerdown.stop="dragStart($event)"/>
+                                        <text :x="toCanvas(p.x) + 10" :y="toCanvas(p.y, true) - 10" fill="#f8fafc" font-size="12" font-weight="bold" x-text="`P${i+1}`"></text>
+                                    </g>
+                                </template>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <h4 class="font-bold text-slate-100 text-lg">เอกสารอ้างอิง</h4>
+                <p class="text-sm text-slate-400">ดัดแปลงจาก Siceloff, Wentworth, & Smith (1922). <i>Analytic Geometry</i>. Chapter II.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('pageData', () => ({
+                isDragging: false,
+                dragTarget: null,
+                dragPoint: '',
+
+                toCanvas(val, isY = false) { return isY ? 220 - (val * 20) : 220 + (val * 20); },
+                toCartesian(val, isY = false) { return isY ? (220 - val) / 20 : (val - 220) / 20; },
+
+                // --- Lab 1: Directed Segments ---
+                directed: {
+                    p1: { x: -4 }, p2: { x: 5 },
+                    get distAB() { return this.p2.x - this.p1.x; },
+                    get distBA() { return this.p1.x - this.p2.x; },
+                },
+
+                // --- Lab 2: Distance Formula ---
+                distance: {
+                    p1: { x: -6, y: -4 }, p2: { x: 5, y: 7 },
+                    get dx() { return this.p2.x - this.p1.x; },
+                    get dy() { return this.p2.y - this.p1.y; },
+                    get dxSq() { return this.dx**2; },
+                    get dySq() { return this.dy**2; },
+                    get dist() { return Math.sqrt(this.dxSq + this.dySq); },
+                    get trianglePath() {
+                        const p1c = { x: 220 + (this.p1.x * 20), y: 220 - (this.p1.y * 20) };
+                        const p2c = { x: 220 + (this.p2.x * 20), y: 220 - (this.p2.y * 20) };
+                        const qc = { x: p2c.x, y: p1c.y };
+                        return `M ${p1c.x} ${p1c.y} L ${qc.x} ${qc.y} L ${p2c.x} ${p2c.y}`;
+                    }
+                },
+
+                // --- Lab 3: Slope and Inclination ---
+                slope: {
+                    alpha: 45,
+                    get m1() {
+                        if (this.alpha === 90) return 'ไม่นิยาม';
+                        return Math.tan(this.alpha * Math.PI / 180).toFixed(3);
+                    },
+                    get m2() {
+                        if (this.alpha === 0 || this.alpha === 180) return 'ไม่นิยาม';
+                        if (this.alpha === 90) return (0).toFixed(3);
+                        return (-1 / Math.tan(this.alpha * Math.PI / 180)).toFixed(3);
+                    },
+                    get mProduct() {
+                        if (this.alpha === 0 || this.alpha === 90 || this.alpha === 180) return '-';
+                        return (parseFloat(this.m1) * parseFloat(this.m2)).toFixed(1);
+                    },
+                    get arcPath() {
+                        const r = 40;
+                        const endX = 220 + r * Math.cos(-this.alpha * Math.PI / 180);
+                        const endY = 220 + r * Math.sin(-this.alpha * Math.PI / 180);
+                        const largeArc = this.alpha > 180 ? 1 : 0;
+                        return `M 260 220 A ${r} ${r} 0 ${largeArc} 0 ${endX} ${endY} L 220 220 Z`;
+                    }
+                },
+
+                // --- Lab 4: Division of a Segment ---
+                division: {
+                    p1: { x: -8, y: -5 }, p2: { x: 8, y: 5 },
+                    r: 1.0,
+                    get p0() {
+                        if (this.r === -1) return { x: NaN, y: NaN };
+                        const x0 = (this.p1.x + this.r * this.p2.x) / (1 + this.r);
+                        const y0 = (this.p1.y + this.r * this.p2.y) / (1 + this.r);
+                        return { x: x0, y: y0 };
+                    }
+                },
+
+                // --- Lab 5: Area of a Triangle ---
+                area: {
+                    points: [],
+                    get instruction() {
+                        const count = this.points.length;
+                        if (count === 0) return 'คลิกบนกราฟเพื่อวางจุด P₁';
+                        if (count === 1) return 'คลิกเพื่อวางจุด P₂';
+                        if (count === 2) return 'คลิกเพื่อวางจุด P₃ และสร้างสามเหลี่ยม';
+                        return 'ลากจุดเพื่อปรับรูปทรง หรือกดรีเซ็ตเพื่อเริ่มต้นใหม่';
+                    },
+                    get shoelaceR_val() {
+                        if (this.points.length < 3) return 0;
+                        const [p1, p2, p3] = this.points;
+                        return (p1.x * p2.y) + (p2.x * p3.y) + (p3.x * p1.y);
+                    },
+                    get shoelaceL_val() {
+                        if (this.points.length < 3) return 0;
+                        const [p1, p2, p3] = this.points;
+                        return (p1.y * p2.x) + (p2.y * p3.x) + (p3.y * p1.x);
+                    },
+                    get shoelaceR() {
+                        if (this.points.length < 3) return '(x₁y₂ + x₂y₃ + x₃y₁) = ?';
+                        const [p1, p2, p3] = this.points;
+                        return `(${p1.x}*${p2.y}) + (${p2.x}*${p3.y}) + (${p3.x}*${p1.y}) = ${this.shoelaceR_val.toFixed(2)}`;
+                    },
+                    get shoelaceL() {
+                        if (this.points.length < 3) return '(y₁x₂ + y₂x₃ + y₃x₁) = ?';
+                        const [p1, p2, p3] = this.points;
+                        return `(${p1.y}*${p2.x}) + (${p2.y}*${p3.x}) + (${p3.y}*${p1.x}) = ${this.shoelaceL_val.toFixed(2)}`;
+                    },
+                    get value() {
+                        if (this.points.length < 3) return '0.00';
+                        const areaVal = 0.5 * (this.shoelaceR_val - this.shoelaceL_val);
+                        return areaVal.toFixed(2);
+                    },
+                    get direction() {
+                        if (this.points.length < 3) return 'ยังไม่ครบ 3 จุด';
+                        return parseFloat(this.value) > 0 ? 'ทิศทวนเข็มนาฬิกา (+)' : 'ทิศตามเข็มนาฬิกา (-)';
+                    },
+                    get path() {
+                        if (this.points.length === 0) return '';
+                        const pathData = this.points.map(p => `${220 + (p.x * 20)},${220 - (p.y * 20)}`).join(' L ');
+                        return 'M ' + pathData + (this.points.length === 3 ? ' Z' : '');
+                    },
+                    get fillColor() {
+                        if (this.points.length < 3) return 'none';
+                        return parseFloat(this.value) > 0 ? 'rgba(52, 211, 153, 0.3)' : 'rgba(248, 113, 113, 0.3)';
+                    }
+                },
+
+                // --- Canvas Interaction Logic ---
+                dragStart(e) {
+                    if (!e.target.dataset.point) return;
+                    this.isDragging = true;
+                    this.dragTarget = e.target.closest('svg')?.id; // Find the parent SVG
+                    if (!this.dragTarget) { // Safety check
+                        this.isDragging = false;
+                        return;
+                    }
+                    this.dragPoint = e.target.dataset.point;
+
+                    // Add listeners to the window for robust dragging
+                    window.addEventListener('pointermove', this.dragMove);
+                    window.addEventListener('pointerup', this.dragEnd);
+
+                    this.dragMove(e);
+                },
+                dragEnd() {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    this.dragTarget = null;
+                    // Clean up listeners
+                    window.removeEventListener('pointermove', this.dragMove);
+                    window.removeEventListener('pointerup', this.dragEnd);
+                },
+                dragMove(e) {
+                    if (!this.isDragging || !this.dragTarget) return;
+                    
+                    const svgElement = document.getElementById(this.dragTarget);
+                    if (!svgElement) return;
+
+                    const rect = svgElement.getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    
+                    let newX = this.toCartesian(clientX - rect.left);
+                    let newY = this.toCartesian(clientY - rect.top, true);
+
+                    if (this.dragTarget === 'area-canvas') {
+                        const index = parseInt(this.dragPoint, 10);
+                        if (!isNaN(index) && this.area.points[index]) {
+                            this.area.points[index].x = Math.round(newX);
+                            this.area.points[index].y = Math.round(newY);
+                        }
+                    } else {
+                        let targetObj;
+                        if (this.dragTarget === 'directed-canvas') targetObj = this.directed;
+                        else if (this.dragTarget === 'distance-canvas') targetObj = this.distance;
+                        else if (this.dragTarget === 'division-canvas') targetObj = this.division;
+                        
+                        if (targetObj && targetObj[this.dragPoint]) {
+                            targetObj[this.dragPoint].x = Math.round(newX * 2) / 2;
+                            if (targetObj[this.dragPoint].y !== undefined) {
+                                targetObj[this.dragPoint].y = Math.round(newY * 2) / 2;
+                            }
+                        }
+                    }
+                },
+
+                // --- Area Lab Specific Functions ---
+                addAreaPoint(e) {
+                    if (this.area.points.length >= 3) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const clientX = e.clientX ?? e.touches[0].clientX;
+                    const clientY = e.clientY ?? e.touches[0].clientY;
+                    const x = this.toCartesian(clientX - rect.left);
+                    const y = this.toCartesian(clientY - rect.top, true);
+                    this.area.points.push({ x: Math.round(x), y: Math.round(y) });
+
+                    // Immediately start dragging the new point
+                    const newIndex = this.area.points.length - 1;
+                    this.$nextTick(() => {
+                        const fakeEvent = { 
+                            target: document.querySelector(`#area-canvas [data-point='${newIndex}']`),
+                            clientX: clientX, 
+                            clientY: clientY
+                        };
+                        if (fakeEvent.target) this.dragStart(fakeEvent);
+                    });
+                },
+                resetArea() {
+                    this.area.points = [];
+                },
+
+                init() {
+                    // Bind 'this' context for the event listeners that will be added/removed
+                    this.dragMove = this.dragMove.bind(this);
+                    this.dragEnd = this.dragEnd.bind(this);
+
+                    this.$nextTick(() => MathJax.typeset());
+                }
+            }));
+        });
+    </script>
+</body>
+</html>

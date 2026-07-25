@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>สรุปสูตรสำคัญ | Geometry Leo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+        body {
+            font-family: 'EB Garamond', 'Sarabun', serif;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, rgba(236, 72, 153, 0.25), transparent 25%),
+                        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 20%),
+                        radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.1), transparent 30%),
+                        linear-gradient(135deg, #080b16 0%, #111827 100%);
+        }
+        h2, h3, h4, h5, th { font-family: 'EB Garamond', serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+    </style>
+</head>
+<body class="text-slate-300 leading-relaxed select-none min-h-screen" x-data="formulaSheet()" x-init="init()">
+
+    <div class="w-full max-w-[840px] rounded-3xl bg-slate-900/60 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden relative flex flex-col max-h-[calc(100vh-40px)]">
+        <!-- Header -->
+        <header class="bg-slate-900/70 backdrop-blur-sm text-white py-6 px-6 shadow-none flex-shrink-0 border-b border-white/10">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">สรุปสูตรสำคัญ</h1>
+                    <p class="text-slate-400 text-sm">Formula Sheet</p>
+                </div>
+                <a href="review.html" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-full text-sm transition-all flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    กลับหน้ารวมบท
+                </a>
+            </div>
+            <!-- Search Input -->
+            <div class="relative">
+                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 pointer-events-none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+                <input type="text" x-model.debounce.300ms="search" placeholder="ค้นหาสูตร (เช่น 'ระยะห่าง', 'วงกลม', 'slope')..." class="w-full bg-slate-800/50 border border-slate-700 rounded-full py-3 pl-12 pr-4 text-slate-200 placeholder-slate-500 focus:ring-2 focus:ring-amber-500 focus:outline-none transition">
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="flex-grow overflow-y-auto px-6 py-10 space-y-12 custom-scrollbar">
+            
+            <template x-for="chapter in filteredChapters" :key="chapter.title">
+                <section>
+                    <h3 class="text-2xl font-bold text-slate-100 mb-6 border-b border-dashed border-slate-700 pb-3" x-text="chapter.title"></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <template x-for="formula in chapter.formulas" :key="formula.title">
+                            <div class="bg-slate-800/50 p-4 rounded-xl border border-white/10" :class="{ 'md:col-span-2': formula.span }">
+                                <h4 class="font-bold text-amber-400" x-text="formula.title"></h4>
+                                <p class="text-center text-lg mt-2" x-text="`\\[ ${formula.latex} \\]`"></p>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+            </template>
+
+            <div x-show="filteredChapters.length === 0" class="text-center py-10 text-slate-400">
+                <p>ไม่พบสูตรที่ตรงกับคำค้นหาของคุณ</p>
+                <p class="text-sm">ลองใช้คำค้นหาอื่น เช่น 'ระยะห่าง', 'วงกลม', หรือ 'slope'</p>
+            </div>
+
+            <footer class="text-center pt-8 mt-8 border-t border-slate-700">
+                <p class="text-sm text-slate-400">รวบรวมจาก Siceloff, Wentworth, & Smith (1922). <i>Analytic Geometry</i>.</p>
+            </footer>
+
+        </main>
+    </div>
+    <script>
+        function formulaSheet() {
+            return {
+                search: '',
+                chapters: [
+                    {
+                        title: 'บทที่ 2: ขนาดทางเรขาคณิต',
+                        formulas: [
+                            { title: 'สูตรระยะห่าง', latex: 'd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}' },
+                            { title: 'สูตรความชัน', latex: 'm = \\frac{y_2 - y_1}{x_2 - x_1}' },
+                            { title: 'เส้นตั้งฉาก', latex: 'm_1 m_2 = -1' },
+                            { title: 'สูตรจุดกึ่งกลาง', latex: 'P_0 = \\left( \\frac{x_1 + x_2}{2}, \\frac{y_1 + y_2}{2} \\right)' },
+                            { title: 'การแบ่งส่วนของเส้นตรง (อัตราส่วน r)', latex: 'P_0 = \\left( \\frac{x_1 + rx_2}{1+r}, \\frac{y_1 + ry_2}{1+r} \\right)', span: true },
+                            { title: 'พื้นที่สามเหลี่ยม', latex: '\\text{Area} = \\frac{1}{2} \\begin{vmatrix} x_1 & y_1 & 1 \\\\ x_2 & y_2 & 1 \\\\ x_3 & y_3 & 1 \\end{vmatrix}', span: true },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 4: เส้นตรง',
+                        formulas: [
+                            { title: 'Point-Slope Form', latex: 'y - y_1 = m(x - x_1)' },
+                            { title: 'Slope-Intercept Form', latex: 'y = mx + b' },
+                            { title: 'Intercept Form', latex: '\\frac{x}{a} + \\frac{y}{b} = 1' },
+                            { title: 'General Form', latex: 'Ax + By + C = 0' },
+                            { title: 'ระยะห่างจากจุดไปยังเส้นตรง', latex: 'd = \\frac{|Ax_1 + By_1 + C|}{\\sqrt{A^2 + B^2}}', span: true },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 5: วงกลม',
+                        formulas: [
+                            { title: 'สมการมาตรฐาน', latex: '(x-h)^2 + (y-k)^2 = r^2' },
+                            { title: 'สมการทั่วไป', latex: 'x^2+y^2+Dx+Ey+F=0' },
+                            { title: 'เส้นสัมผัส ณ จุด (x₁, y₁)', latex: 'x_1x + y_1y = r^2' },
+                            { title: 'แกนรังสี (Radical Axis)', latex: "S - S' = 0" },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 6: การแปลงพิกัด',
+                        formulas: [
+                            { title: 'การเลื่อนแกน (Translation)', latex: "x = x' + h, \\quad y = y' + k" },
+                            { title: 'มุมกำจัดพจน์ xy', latex: '\\tan(2\\theta) = \\frac{B}{A-C}' },
+                            { title: 'การหมุนแกน (Rotation)', latex: "x = x'\\cos\\theta - y'\\sin\\theta \\\\ y = x'\\sin\\theta + y'\\cos\\theta", span: true },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 7: พาราโบลา',
+                        formulas: [
+                            { title: 'แกนแนวนอน', latex: '(y-k)^2 = 4p(x-h)' },
+                            { title: 'แกนแนวตั้ง', latex: '(x-h)^2 = 4p(y-k)' },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 8: วงรี',
+                        formulas: [
+                            { title: 'สมการมาตรฐาน', latex: '\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1' },
+                            { title: 'คุณสมบัติโฟกัส', latex: "FP + F'P = 2a" },
+                        ]
+                    },
+                    {
+                        title: 'บทที่ 9: ไฮเพอร์โบลา',
+                        formulas: [
+                            { title: 'สมการมาตรฐาน', latex: '\\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1' },
+                            { title: 'คุณสมบัติโฟกัส', latex: "|F'P - FP| = 2a" },
+                            { title: 'เส้นกำกับ (Asymptotes)', latex: 'y-k = \\pm \\frac{b}{a}(x-h)' },
+                            { title: 'ไฮเพอร์โบลามุมฉาก', latex: 'xy = c' },
+                        ]
+                    },
+                ],
+                get filteredChapters() {
+                    if (!this.search.trim()) {
+                        return this.chapters;
+                    }
+                    const searchTerm = this.search.toLowerCase().trim();
+                    return this.chapters
+                        .map(chapter => {
+                            const filteredFormulas = chapter.formulas.filter(formula =>
+                                formula.title.toLowerCase().includes(searchTerm) ||
+                                formula.latex.toLowerCase().includes(searchTerm)
+                            );
+                            return { ...chapter, formulas: filteredFormulas };
+                        })
+                        .filter(chapter =>
+                            chapter.title.toLowerCase().includes(searchTerm) ||
+                            chapter.formulas.length > 0
+                        );
+                },
+                init() {
+                    this.$watch('search', () => {
+                        this.$nextTick(() => {
+                            if (window.MathJax) {
+                                window.MathJax.typesetPromise();
+                            }
+                        });
+                    });
+                    this.$nextTick(() => {
+                        if (window.MathJax) {
+                            window.MathJax.typesetPromise();
+                        }
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
